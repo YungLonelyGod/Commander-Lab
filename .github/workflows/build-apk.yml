@@ -26,7 +26,7 @@ jobs:
           java-version: 17
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Create the Android project
         run: |
@@ -40,4 +40,17 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Name the APK
-        run:
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk commander-lab.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: commander-lab-apk
+          path: commander-lab.apk
+          if-no-files-found: error
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" commander-lab.apk --generate-notes
