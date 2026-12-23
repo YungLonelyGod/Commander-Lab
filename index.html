@@ -190,6 +190,23 @@ dialog{border-radius:18px;border:1px solid var(--bd);box-shadow:0 24px 70px rgba
 #planui .plans,.plans{gap:8px}
 ul.cl{flex-direction:row;flex-wrap:wrap;gap:8px}ul.cl li{flex:1 1 250px;padding:8px 12px;gap:6px 10px}ul.cl li>span:first-child{flex:1 1 100%;font-size:15px}ul.cl li .note{flex:1 1 auto;font-size:12.5px}
 .seg button{padding:6px 11px;font-size:13.5px}
+
+/* a colour for each section */
+:root{--c-list:#0b7a75;--c-overview:#3b5bdb;--c-mana:#2a8a47;--c-improve:#c2570c;--c-list2:#0a625e;--c-overview2:#2f49b3;--c-mana2:#1f6c37;--c-improve2:#9a4509}
+@media(prefers-color-scheme:dark){:root{--c-list:#5fd4c4;--c-overview:#8ea2ff;--c-mana:#6fd48e;--c-improve:#ffb26b;--c-list2:#7fe3d5;--c-overview2:#aab9ff;--c-mana2:#93e3aa;--c-improve2:#ffc994}}
+body[data-sec=list]{--ac:var(--c-list);--ac2:var(--c-list2)}
+body[data-sec=overview]{--ac:var(--c-overview);--ac2:var(--c-overview2)}
+body[data-sec=mana]{--ac:var(--c-mana);--ac2:var(--c-mana2)}
+body[data-sec=improve]{--ac:var(--c-improve);--ac2:var(--c-improve2)}
+body[data-sec]{background:radial-gradient(900px 220px at 50% -60px,color-mix(in srgb,var(--ac) 16%,transparent),transparent) no-repeat,var(--bg)}
+body[data-sec] #deckv section,body[data-sec] #deckv .panel>.card{border-top:3px solid var(--ac)}
+body[data-sec] #deckv h2,body[data-sec] #deckv h3.t{color:var(--ac2)}
+button.tab::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--tc);opacity:.55}
+button.tab[aria-selected=true]::before{opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 22%,transparent)}
+button.tab[aria-selected=true]{border-bottom-color:var(--tc);color:var(--tc)}
+button.tab[data-tab=list]{--tc:var(--c-list)}button.tab[data-tab=overview]{--tc:var(--c-overview)}button.tab[data-tab=mana]{--tc:var(--c-mana)}button.tab[data-tab=improve]{--tc:var(--c-improve)}
+.tabs{border-bottom-color:color-mix(in srgb,var(--ac) 35%,var(--bd))}
+button.tab{padding-left:8px;padding-right:8px}
 ::selection{background:color-mix(in srgb,var(--ac) 30%,transparent)}
 </style></head><body><main>
 <h1>Commander Lab</h1>
@@ -1248,6 +1265,7 @@ function applyTab(){
   $('#emptyNote').hidden=!(TAB!=='list'&&EMPTY);
   const grp=TAB==='list'?'list':VIEWS[TAB];if(grp!=='list')LASTV[grp]=TAB;
   document.querySelectorAll('#out [data-view]').forEach(p=>p.hidden=p.dataset.view!==TAB);
+  document.body.dataset.sec=grp;
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===grp)));
   $('#seg').innerHTML=grp==='list'?'':Object.keys(VIEWS).filter(v=>VIEWS[v]===grp).map(v=>`<button role="tab" data-view="${v}" aria-selected="${v===TAB}">${VLAB[v]}</button>`).join('');
 }
