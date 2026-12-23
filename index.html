@@ -290,12 +290,12 @@ const NAME={W:'White',U:'Blue',B:'Black',R:'Red',G:'Green'};
 let S={decks:[],cur:null};
 try{S=JSON.parse(localStorage.getItem('commanderLab.v1'))||S}catch(e){}
 S.decks=S.decks||[];S.cats=S.cats||[];S.ui=S.ui||{grp:'cat',vw:'stack'};if(!S.ui.v2){S.ui.v2=1;if(S.ui.vw==='cards')S.ui.vw='stack'}S.decks.forEach(d=>{d.tags=d.tags||{};d.noauto=d.noauto||{};d.auto=d.auto||{}});
-const STD_CATS=[['std-ramp','Ramp','Ramp'],['std-draw','Card draw','Card draw'],['std-removal','Removal','Removal'],['std-drain','Drain','Drain'],['std-wipe','Board wipes','Board wipe'],['std-counter','Counterspells','Counterspell'],['std-tutor','Tutors','Tutor'],['std-recur','Recursion','Recursion'],['std-token','Token makers','Token maker'],['std-protect','Protection','Protection']];
+const STD_CATS=[['std-ramp','Ramp','Ramp'],['std-draw','Card draw','Card draw'],['std-removal','Removal','Removal'],['std-drain','Drain','Drain'],['std-wipe','Board wipes','Board wipe'],['std-counter','Counterspells','Counterspell'],['std-tutor','Tutors','Tutor'],['std-recur','Recursion','Recursion'],['std-token','Token makers','Token maker'],['std-protect','Protection','Protection'],['std-anthem','Anthems & counters','Anthem'],['std-copy','Copy & doublers','Copy / doubler'],['std-equip','Equipment','Equipment']];
 const addStd=()=>{let n=0;for(const[id,name,std]of STD_CATS)if(!S.cats.some(c=>c.id===id)){S.cats.push({id,name,std});n++}return n};
-if(!S.seeded){addStd();S.seeded=2}
-else if(S.seeded<2){if(!S.cats.some(c=>c.id==='std-drain'))S.cats.push({id:'std-drain',name:'Drain',std:'Drain'});S.seeded=2}
+if(!S.seeded){addStd();S.seeded=3}
+else if(S.seeded<3){for(const[id,name,std]of STD_CATS.slice(10))if(!S.cats.some(c=>c.id===id))S.cats.push({id,name,std});S.seeded=3}
 // card tags that were put in a standard category before the rules were improved count as automatic, so they get re-sorted once
-if((S.ruleV||0)<2){S.decks.forEach(d=>{d.auto=d.auto||{};for(const[k,v]of Object.entries(d.tags||{}))if(/^std-/.test(v))d.auto[k]=1});S.ruleV=2}
+if((S.ruleV||0)<3){S.decks.forEach(d=>{d.auto=d.auto||{};for(const[k,v]of Object.entries(d.tags||{}))if(/^std-/.test(v))d.auto[k]=1});S.ruleV=3}
 if(S.ui.auto===undefined)S.ui.auto=true;
 const save=()=>{try{localStorage.setItem('commanderLab.v1',JSON.stringify(S))}catch(e){status('Could not save: this browser is blocking storage.')}};
 const D=()=>S.decks.find(d=>d.id===S.cur);
@@ -367,18 +367,22 @@ const RULES=[
  ['Board wipe',/(destroy|exile) all (other )?(nontoken |non\w+ |artifact |enchantment |tapped |attacking |multicolored )*(creatures|permanents)|destroy all (artifacts|enchantments|lands)|all creatures get -[\dX]|each creature gets -[\dX]|deals \d+ damage to each (other )?creature|return all (nonland )?(creatures|permanents)|each player sacrifices (all|every)/i],
  ['Counterspell',/counter target|counter (that|it|the) (spell|ability)/i],
  ['Removal',/(destroy|exile) target|deals \d+ damage to (any target|target)|deals damage equal to [^.]*to (any target|target (creature|planeswalker))|target (creature|opponent)[^.]*gets -|fights? (up to one )?(another )?target|(each opponent|target (player|opponent)) sacrifices (a|an|that) (creature|permanent|nonland)|return target [^.]*to (its owner's|their owner's) hand/i],
- ['Drain',/each opponent loses (\d+|x|that much|an amount of|life equal)|target (opponent|player) loses (\d+|x) life|(each )?opponents? loses? life equal|each opponent loses life/i],
- ['Ramp',/\{T\}: Add|add (one|two|three|\{)|create [^.]*treasure token|play an additional land|search your library for [^.]*land[^.]*(onto the battlefield|put (it|them) onto)|put [^.]*land card[^.]*onto the battlefield/i],
- ['Card draw',/\bdraws? (a |an |two |three |four |five |x |that many |\w+ )?cards?\b|you may (play|cast) [^.]*from the top|exile the top [^.]*you may play|look at the top [^.]*put [^.]*into your hand/i],
+ ['Drain',/each opponent loses (\d+|x|that much|an amount of|life equal)|target (opponent|player) loses (\d+|x) life|(each )?opponents? loses? life equal|each opponent loses life|deals? (\d+|x|damage equal to [^.]*) damage to (each opponent|target opponent|each player)|damage to target opponent|damage equal to [^.]*to (each|target) (opponent|player)/i],
+ ['Ramp',/\{T\}: Add|(cost|costs) (up to )?\{\d\} less|untap (target|all|up to [^.]*) lands?|activated abilities[^.]*cost[^.]*less|add an additional \{|add (one|two|three|\{)|create [^.]*treasure token|play an additional land|search your library for [^.]*land[^.]*(onto the battlefield|put (it|them) onto)|put [^.]*land card[^.]*onto the battlefield/i],
+ ['Card draw',/\bdraws? (a |an |two |three |four |five |x |that many |\w+ )?cards?\b|you may (play|cast) [^.]*from the top|exile the top [^.]*you may play|look at the top[\s\S]{0,220}?(into your hand|you may play)|cards? from your hand on the bottom[\s\S]{0,80}draw|investigate|from the top of your library into your hand|reveal cards from the top[\s\S]{0,120}into your hand/i],
  ['Tutor',/search your library/i],
  ['Recursion',/return [^.]*(card|creature|permanent)[^.]* from (your|a) graveyard|(return|put) [^.]* from (your|a|any) graveyard (to|onto)|cast [^.]* from your graveyard/i],
  ['Token maker',/create [^.]*token/i],
- ['Protection',/hexproof|indestructible|protection from|phase out/i]];
+ ['Protection',/hexproof|indestructible|protection from|phase out|\bshroud\b|regenerate|dies,? return it to the battlefield|return (it|that card) to the battlefield[^.]*(dies|dying)|change the target of target spell|copy target (instant|sorcery) spell|can't be countered/i],
+ ['Anthem',/(other )?creatures you control (get|gain|have) [+]|each creature you control gets [+]|\+1\/\+1 counter on (each|every) (other )?creature you control|put a \+1\/\+1 counter on each creature|double the number of [^.]*counters|creatures you control (get|gain) (flying|haste|trample|vigilance|menace|lifelink|double strike)/i],
+ ['Copy / doubler',/copy target (activated|triggered)|copy (target|that) [^.]*(ability|spell)|triggers? an additional time|trigger twice|twice that many|double (the|that)|create a token that's a copy|create a copy/i],
+ ['Card draw',/\b(scry|surveil) \d/i]];
 function categorise(c){
   const k=kind(c);if(k==='land')return 'Land';
   const o=k==='mdfc'?(faces(c)[0].oracle_text||''):oracle(c);
   for(const[n,re]of RULES)if(re.test(o))return n;
   const t=faces(c)[0].type_line||'';
+  if(/\bEquipment\b/.test(t))return 'Equipment';
   for(const x of['Creature','Artifact','Enchantment','Planeswalker','Instant','Sorcery','Battle'])if(t.includes(x))return x+' (other)';
   return 'Other';
 }
@@ -387,7 +391,7 @@ function categorise(c){
 const CAT_STOP=new Set(['the','and','for','card','cards','my','other','misc','stuff','good','best','new','old','all','any','deck','main','side','target','with','from','that']);
 const stem=w=>/ies$/.test(w)?w.slice(0,-3)+'y':/(ss|us|is)$/.test(w)?w:/(ses|xes|ches|shes)$/.test(w)?w.slice(0,-2):/s$/.test(w)?w.slice(0,-1):w;
 const catWords=n=>(n||'').toLowerCase().split(/[^a-z0-9']+/).filter(w=>w.length>=3&&!CAT_STOP.has(w)).map(stem).filter(w=>w.length>=3);
-const ROLE_WORDS=[['Board wipe',/\b(wipes?|sweepers?|wraths?|mass removal)\b/],['Ramp',/\b(ramp|rocks?|mana (rocks?|dorks?)|accelerat\w*|signets?)\b/],['Card draw',/\b(draw|cantrips?|card advantage|refuel)\b/],['Removal',/\b(removal|kill|spot|interaction)\b/],['Drain',/\b(drain\w*|life ?loss|aristocrats?)\b/],['Counterspell',/\b(counters?|counterspells?)\b/],['Tutor',/\b(tutors?)\b/],['Recursion',/\b(recursion|reanimat\w*|recur|graveyard)\b/],['Token maker',/\b(tokens?|go.?wide)\b/],['Protection',/\b(protection|protect|hexproof|shield\w*)\b/]];
+const ROLE_WORDS=[['Board wipe',/\b(wipes?|sweepers?|wraths?|mass removal)\b/],['Ramp',/\b(ramp|rocks?|mana (rocks?|dorks?)|accelerat\w*|signets?)\b/],['Card draw',/\b(draw|cantrips?|card advantage|refuel)\b/],['Removal',/\b(removal|kill|spot|interaction)\b/],['Drain',/\b(drain\w*|life ?loss|aristocrats?)\b/],['Counterspell',/\b(counters?|counterspells?)\b/],['Tutor',/\b(tutors?)\b/],['Recursion',/\b(recursion|reanimat\w*|recur|graveyard)\b/],['Token maker',/\b(tokens?|go.?wide)\b/],['Protection',/\b(protection|protect|hexproof|shield\w*)\b/],['Anthem',/\b(anthems?|buffs?|pump|counters?)\b/],['Copy / doubler',/\b(copy|copies|doublers?|clone)\b/],['Equipment',/\b(equipment|equip)\b/]];
 function catRole(cat){if(cat.std)return cat.std;const n=(cat.name||'').toLowerCase();for(const[r,re]of ROLE_WORDS)if(re.test(n))return r;return null}
 // how well a card fits a category: standard ones by what the card does, custom ones by the category's words in the card's name, type line and text
 function catScore(c,role,cat){
