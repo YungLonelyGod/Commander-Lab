@@ -290,10 +290,10 @@ const NAME={W:'White',U:'Blue',B:'Black',R:'Red',G:'Green'};
 let S={decks:[],cur:null};
 try{S=JSON.parse(localStorage.getItem('commanderLab.v1'))||S}catch(e){}
 S.decks=S.decks||[];S.cats=S.cats||[];S.ui=S.ui||{grp:'cat',vw:'stack'};if(!S.ui.v2){S.ui.v2=1;if(S.ui.vw==='cards')S.ui.vw='stack'}S.decks.forEach(d=>{d.tags=d.tags||{};d.noauto=d.noauto||{};d.auto=d.auto||{}});
-const STD_CATS=[['std-ramp','Ramp','Ramp'],['std-draw','Card draw','Card draw'],['std-removal','Removal','Removal'],['std-drain','Drain','Drain'],['std-wipe','Board wipes','Board wipe'],['std-counter','Counterspells','Counterspell'],['std-tutor','Tutors','Tutor'],['std-recur','Recursion','Recursion'],['std-token','Token makers','Token maker'],['std-protect','Protection','Protection'],['std-anthem','Anthems & counters','Anthem'],['std-copy','Copy & doublers','Copy / doubler'],['std-equip','Equipment','Equipment']];
+const STD_CATS=[['std-ramp','Ramp','Ramp'],['std-draw','Card draw','Card draw'],['std-removal','Removal','Removal'],['std-drain','Drain','Drain'],['std-wipe','Board wipes','Board wipe'],['std-counter','Counterspells','Counterspell'],['std-tutor','Tutors','Tutor'],['std-recur','Recursion','Recursion'],['std-token','Token makers','Token maker'],['std-protect','Protection','Protection'],['std-anthem','Anthems & counters','Anthem'],['std-copy','Copy & doublers','Copy / doubler'],['std-equip','Equipment','Equipment'],['std-untap','Untappers','Untapper']];
 const addStd=()=>{let n=0;for(const[id,name,std]of STD_CATS)if(!S.cats.some(c=>c.id===id)){S.cats.push({id,name,std});n++}return n};
-if(!S.seeded){addStd();S.seeded=3}
-else if(S.seeded<3){for(const[id,name,std]of STD_CATS.slice(10))if(!S.cats.some(c=>c.id===id))S.cats.push({id,name,std});S.seeded=3}
+if(!S.seeded){addStd();S.seeded=4}
+else if(S.seeded<4){for(const[id,name,std]of STD_CATS.slice(10))if(!S.cats.some(c=>c.id===id))S.cats.push({id,name,std});S.seeded=4}
 // card tags that were put in a standard category before the rules were improved count as automatic, so they get re-sorted once
 if((S.ruleV||0)<3){S.decks.forEach(d=>{d.auto=d.auto||{};for(const[k,v]of Object.entries(d.tags||{}))if(/^std-/.test(v))d.auto[k]=1});S.ruleV=3}
 if(S.ui.auto===undefined)S.ui.auto=true;
@@ -376,6 +376,7 @@ const RULES=[
  ['Protection',/hexproof|indestructible|protection from|phase out|\bshroud\b|regenerate|dies,? return it to the battlefield|return (it|that card) to the battlefield[^.]*(dies|dying)|change the target of target spell|copy target (instant|sorcery) spell|can't be countered/i],
  ['Anthem',/(other )?creatures you control (get|gain|have) [+]|each creature you control gets [+]|\+1\/\+1 counter on (each|every) (other )?creature you control|put a \+1\/\+1 counter on each creature|double the number of [^.]*counters|creatures you control (get|gain) (flying|haste|trample|vigilance|menace|lifelink|double strike)/i],
  ['Copy / doubler',/copy target (activated|triggered)|copy (target|that) [^.]*(ability|spell)|triggers? an additional time|trigger twice|twice that many|double (the|that)|create a token that's a copy|create a copy/i],
+ ['Untapper',/untap (target|another|all|up to [^.]*|each|that) ?(other |nonland |tapped )*(creatures?|permanents?|artifacts?)|tap or untap target|untap [^.]*you control/i],
  ['Card draw',/\b(scry|surveil) \d/i]];
 function categorise(c){
   const k=kind(c);if(k==='land')return 'Land';
@@ -383,6 +384,7 @@ function categorise(c){
   for(const[n,re]of RULES)if(re.test(o))return n;
   const t=faces(c)[0].type_line||'';
   if(/\bEquipment\b/.test(t))return 'Equipment';
+  const ot=typeof S!=='undefined'&&S&&S.ot&&S.ot[(c.name||'').toLowerCase().split(' // ')[0].trim()];if(ot&&ot.length)return ot[0];
   for(const x of['Creature','Artifact','Enchantment','Planeswalker','Instant','Sorcery','Battle'])if(t.includes(x))return x+' (other)';
   return 'Other';
 }
@@ -391,7 +393,7 @@ function categorise(c){
 const CAT_STOP=new Set(['the','and','for','card','cards','my','other','misc','stuff','good','best','new','old','all','any','deck','main','side','target','with','from','that']);
 const stem=w=>/ies$/.test(w)?w.slice(0,-3)+'y':/(ss|us|is)$/.test(w)?w:/(ses|xes|ches|shes)$/.test(w)?w.slice(0,-2):/s$/.test(w)?w.slice(0,-1):w;
 const catWords=n=>(n||'').toLowerCase().split(/[^a-z0-9']+/).filter(w=>w.length>=3&&!CAT_STOP.has(w)).map(stem).filter(w=>w.length>=3);
-const ROLE_WORDS=[['Board wipe',/\b(wipes?|sweepers?|wraths?|mass removal)\b/],['Ramp',/\b(ramp|rocks?|mana (rocks?|dorks?)|accelerat\w*|signets?)\b/],['Card draw',/\b(draw|cantrips?|card advantage|refuel)\b/],['Removal',/\b(removal|kill|spot|interaction)\b/],['Drain',/\b(drain\w*|life ?loss|aristocrats?)\b/],['Counterspell',/\b(counters?|counterspells?)\b/],['Tutor',/\b(tutors?)\b/],['Recursion',/\b(recursion|reanimat\w*|recur|graveyard)\b/],['Token maker',/\b(tokens?|go.?wide)\b/],['Protection',/\b(protection|protect|hexproof|shield\w*)\b/],['Anthem',/\b(anthems?|buffs?|pump|counters?)\b/],['Copy / doubler',/\b(copy|copies|doublers?|clone)\b/],['Equipment',/\b(equipment|equip)\b/]];
+const ROLE_WORDS=[['Board wipe',/\b(wipes?|sweepers?|wraths?|mass removal)\b/],['Ramp',/\b(ramp|rocks?|mana (rocks?|dorks?)|accelerat\w*|signets?)\b/],['Card draw',/\b(draw|cantrips?|card advantage|refuel)\b/],['Removal',/\b(removal|kill|spot|interaction)\b/],['Drain',/\b(drain\w*|life ?loss|aristocrats?)\b/],['Counterspell',/\b(counters?|counterspells?)\b/],['Tutor',/\b(tutors?)\b/],['Recursion',/\b(recursion|reanimat\w*|recur|graveyard)\b/],['Token maker',/\b(tokens?|go.?wide)\b/],['Protection',/\b(protection|protect|hexproof|shield\w*)\b/],['Anthem',/\b(anthems?|buffs?|pump|counters?)\b/],['Untapper',/\b(untap\w*|untappers?)\b/],['Copy / doubler',/\b(copy|copies|doublers?|clone)\b/],['Equipment',/\b(equipment|equip)\b/]];
 function catRole(cat){if(cat.std)return cat.std;const n=(cat.name||'').toLowerCase();for(const[r,re]of ROLE_WORDS)if(re.test(n))return r;return null}
 // how well a card fits a category: standard ones by what the card does, custom ones by the category's words in the card's name, type line and text
 function catScore(c,role,cat){
@@ -1136,7 +1138,7 @@ async function run(my,d){
   const nc={};
   for(const[n,q]of Object.entries(d.cards)){const c=get(n);if(c&&cmKeys.has(nk(c.name)))continue;const k=c?c.name:n;nc[k]=(nc[k]||0)+q}
   if(JSON.stringify(nc)!==JSON.stringify(d.cards)){d.cards=nc;save()}
-  autoTag(d);renderList();
+  autoTag(d);renderList();enrichTags(d).catch(()=>{});
   let edh=null,edhErr='';
   if(d.cmdr){status('Fetching EDHREC data…');try{edh=await getEdh(cm.length?cm.map(c=>c.name):[d.cmdr])}catch(e){edhErr=e.message}}
   if(my!==RUN)return;
@@ -1266,7 +1268,28 @@ function route(){
 const goTab=t=>{location.hash=`#/deck/${S.cur}/${t}`};
 function setTag(d,name,id){
   d.tags=d.tags||{};d.noauto=d.noauto||{};d.auto=d.auto||{};const k=nk(name);delete d.auto[k];
-  if(id){d.tags[k]=id;delete d.noauto[k]}else{delete d.tags[k];d.noauto[k]=1}
+  S.learn=S.learn||{};
+  if(id){d.tags[k]=id;delete d.noauto[k];S.learn[k]=id}else{delete d.tags[k];d.noauto[k]=1;delete S.learn[k]}
+}
+// Scryfall's community oracle tags (otag:) fill the gaps the keyword rules miss; results are cached per card
+const OTAGS={ramp:'Ramp',draw:'Card draw',removal:'Removal',sweeper:'Board wipe',counterspell:'Counterspell',tutor:'Tutor',recursion:'Recursion',anthem:'Anthem',untapper:'Untapper',protects:'Protection'};
+let ENRICHING=false;
+async function enrichTags(d){
+  if(ENRICHING||!d)return;S.ot=S.ot||{};
+  const need=Object.keys(d.cards).filter(n=>{const c=get(n);return c&&kind(c)!=='land'&&S.ot[nk(n)]===undefined&&/\(other\)$|^Other$/.test(categorise(c))});
+  if(!need.length)return;ENRICHING=true;
+  try{
+    const found={};need.forEach(n=>found[nk(n)]=[]);
+    for(let i=0;i<need.length;i+=20){
+      const names=need.slice(i,i+20),nq='('+names.map(n=>'!"'+n.replace(/"/g,'')+'"').join(' or ')+')';
+      for(const[tag,role]of Object.entries(OTAGS)){
+        try{const r=await fetch(API+'/cards/search?unique=cards&q='+encodeURIComponent('otag:'+tag+' '+nq),{headers:{Accept:'application/json'}});await sleep(110);
+          if(!r.ok)continue;for(const c of(await r.json()).data||[]){const a=found[nk(c.name)];if(a&&!a.includes(role))a.push(role)}}catch(e){}
+      }
+    }
+    Object.assign(S.ot,found);save();
+    if(autoTag(d)){renderList()}
+  }finally{ENRICHING=false}
 }
 // puts cards that have no category into the best matching one; cards the user took out of a category stay out
 function autoTag(d,force){
@@ -1278,7 +1301,8 @@ function autoTag(d,force){
     const cur=d.tags[k]&&S.cats.some(x=>x.id===d.tags[k])?d.tags[k]:'';
     if(cur&&!d.auto[k])continue;                 // put there by hand: leave it
     if(!cur&&d.noauto[k]&&!force)continue;       // taken out by hand: leave it out
-    const best=bestCat(c,S.cats);
+    const lc=S.learn&&S.learn[k]&&S.cats.find(x=>x.id===S.learn[k]);
+    const best=lc||bestCat(c,S.cats);
     if(best&&best.id!==cur){d.tags[k]=best.id;d.auto[k]=1;delete d.noauto[k];n++}
     else if(!best&&cur){delete d.tags[k];delete d.auto[k];n++}
   }
