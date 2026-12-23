@@ -1,0 +1,11 @@
+{
+  "appId": "com.commanderlab.app",
+  "appName": "Commander Lab",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

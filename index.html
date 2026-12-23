@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commander Lab</title>
+<style>
+:root{--bg:#eef1f4;--fg:#18202b;--mut:#5d6877;--pn:#fff;--bd:#d3d9e1;--ac:#0f766e;--bar:#2b5d9b;--warn:#b4531a}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--fg:#e4e9f0;--mut:#8f9bad;--pn:#192029;--bd:#2c3644;--ac:#4fc3b5;--bar:#6aa0e6;--warn:#f0a064}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font:600 28px Georgia,serif;margin:0 0 4px}h2{font:600 19px Georgia,serif;margin:0 0 10px}
+p.sub{color:var(--mut);margin:0 0 18px}
+section{background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:16px;margin-bottom:16px}
+textarea,input,select{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--bd);border-radius:6px;padding:8px}
+textarea{min-height:150px;font-family:ui-monospace,monospace;font-size:13px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+button{font:inherit;font-weight:600;background:var(--ac);color:var(--bg);border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+button.alt{background:transparent;color:var(--fg);border:1px solid var(--bd)}
+button.mini{padding:2px 9px;font-size:12px;white-space:nowrap}
+.tag{font-size:11px;border:1px solid var(--bd);border-radius:4px;padding:0 4px;color:var(--mut)}
+button.x{padding:0 6px;background:none;color:var(--mut);font-size:14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+a{color:var(--ac)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.bar select,.bar input{width:auto;flex:1;min-width:140px}
+.bar .nf{flex:none;min-width:0;width:auto}
+.inl{display:inline-flex;align-items:center;gap:6px;margin:0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+#status{color:var(--mut)}
+.curve{display:flex;align-items:flex-end;gap:8px;height:170px;border-bottom:1px solid var(--bd);padding-top:10px}
+.curve div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13px}
+.curve i{display:block;width:100%;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.axis{display:flex;gap:8px;color:var(--mut);font-size:13px;text-align:center}.axis span{flex:1}
+.stat{display:flex;gap:22px;flex-wrap:wrap;margin:12px 0 0}.stat b{font:600 22px Georgia,serif;display:block}.stat span{color:var(--mut);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:5px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{color:var(--mut);font-weight:500}
+.tbl{overflow-x:auto}
+.cat{margin-bottom:12px}.cat h3{font-size:14px;margin:0 0 3px}.cat h3 em{font-style:normal;color:var(--mut);font-weight:400}
+.cat p{margin:0;font-size:13px;line-height:1.9}.cat span{white-space:nowrap;margin-right:6px}
+.note{color:var(--mut);font-size:13px}.warn{color:var(--warn)}
+.big{font:600 20px Georgia,serif}
+dialog{max-width:min(800px,94vw);background:var(--pn);color:var(--fg);border:1px solid var(--bd);border-radius:8px}
+dialog::backdrop{background:#0009}
+.dl{display:flex;gap:16px;flex-wrap:wrap}.dl img{width:240px;max-width:100%;border-radius:10px}.dl>div{flex:1;min-width:200px}
+#status:empty{display:none}
+#status{position:fixed;left:12px;right:12px;bottom:12px;max-width:640px;margin:0 auto;background:var(--pn);color:var(--fg);border:1px solid var(--bd);border-radius:10px;padding:9px 14px;z-index:40;box-shadow:0 6px 24px #0006;font-size:14px}
+.acw{position:relative;flex:1;min-width:140px}.acw>input{width:100%;min-width:0}
+.acl{position:absolute;z-index:30;left:0;right:0;top:100%;margin:3px 0 0;padding:4px;list-style:none;background:var(--pn);border:1px solid var(--bd);border-radius:8px;max-height:280px;overflow:auto;box-shadow:0 8px 24px #0006}
+.acl li{padding:10px;border-radius:6px;cursor:pointer}.acl li.on,.acl li:hover{background:var(--bg)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+a.dk{display:block;border:1px solid var(--bd);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;background:var(--bg)}
+a.dk:hover,a.dk:focus-visible{border-color:var(--ac)}
+a.dk .art{display:block;height:120px;background:var(--bd) center 22%/cover no-repeat}
+a.dk .meta{display:flex;flex-direction:column;gap:2px;padding:10px 12px}a.dk .meta span{color:var(--mut);font-size:13px}a.dk .meta b{font-size:16px}
+.pip{display:inline-block;width:18px;height:18px;border-radius:50%;font:700 10px/18px system-ui;text-align:center;font-style:normal;color:#111;margin-right:3px}
+.pip.W{background:#f4efd8}.pip.U{background:#8ec1ea}.pip.B{background:#b3a8a3}.pip.R{background:#ee9b84}.pip.G{background:#9ccb9a}
+em{font-style:normal}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:6px}.top h2{margin:0;flex:1 1 200px;font-size:22px}
+a.back{color:var(--ac);text-decoration:none;font-weight:600}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10;background:var(--bg);margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+button.tab{background:none;color:var(--mut);border:0;border-bottom:3px solid transparent;border-radius:0;padding:11px 13px;white-space:nowrap;font-weight:600}
+button.tab[aria-selected=true]{color:var(--fg);border-bottom-color:var(--ac)}
+.panel[hidden],[hidden]{display:none!important}
+.grp{margin:0 0 18px}.grp h3{font:600 15px Georgia,serif;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}.grp h3 em{color:var(--mut);font:400 13px system-ui}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+button.tile{position:relative;display:block;padding:0;border:0;background:var(--bd);border-radius:5%/3.6%;aspect-ratio:488/680;overflow:hidden;width:100%;color:var(--fg)}
+button.tile:hover,button.tile:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button.tile img{display:block;width:100%;height:100%;object-fit:cover}
+button.tile .nm{display:flex;height:100%;padding:8px;font-size:12px;text-align:left;align-items:flex-start}
+.qty{position:absolute;left:5px;bottom:5px;background:#000c;color:#fff;border-radius:10px;padding:0 7px;font:700 12px/20px system-ui}
+.mk,.gc{position:absolute;right:5px;top:5px;background:#000b;color:#fff;border-radius:6px;padding:0 5px;font:700 11px/18px system-ui;font-style:normal}.gc{top:auto;bottom:5px}
+.rows td select{width:auto;max-width:150px;padding:3px}
+ul.cl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+ul.cl li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid var(--bd);border-radius:8px;padding:8px 10px}ul.cl li>span:first-child{flex:1;font-weight:600}
+details>summary{cursor:pointer;color:var(--ac);font-weight:600;margin:6px 0}
+@media(max-width:560px){main{padding:14px 16px 60px}h1{font-size:24px}}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,150px),1fr));gap:14px 12px;align-items:start}
+.cols.grids{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.cols.grids .col h3{grid-column:1/-1}
+.col{border-radius:8px;padding:2px}.col h3{font:600 14px Georgia,serif;margin:0 0 6px;display:flex;gap:6px;align-items:baseline}.col h3 em{color:var(--mut);font:400 12px system-ui}
+.col.hid{opacity:.65}.col.hid h3{margin:0}.col.hid .drop{padding:2px;font-size:0;min-height:0;border-style:dotted}.col.over{outline:2px dashed var(--ac);outline-offset:2px;background:color-mix(in srgb,var(--ac) 12%,transparent)}
+.stack{display:flex;flex-direction:column;gap:2px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}.cols.grids .col{grid-column:1/-1}
+.sc{position:relative;overflow:hidden;aspect-ratio:488/70;background:var(--bd);border-radius:7px 7px 3px 3px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 1px 2px #0007}
+.sc img{display:block;width:100%;pointer-events:none;-webkit-user-drag:none}
+.sc .nm{display:block;padding:3px 7px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc:hover,.sc:focus-visible,.tile:focus-visible{outline:2px solid var(--ac);outline-offset:1px;z-index:1}
+.bd{position:absolute;right:3px;bottom:2px;display:flex;gap:3px;align-items:center;pointer-events:none}
+.bd b,.bd i{background:#000c;color:#fff;border-radius:8px;padding:0 5px;font:700 10px/14px system-ui;font-style:normal}
+div.tile{position:relative;display:block;background:var(--bd);border-radius:5%/3.6%;aspect-ratio:488/680;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+div.tile img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}div.tile .bd{bottom:5px;right:5px}div.tile .nm{display:flex;padding:8px;font-size:12px}
+.col .drop{border:1px dashed var(--bd);border-radius:8px;padding:14px 6px;text-align:center;margin:0}
+.ghost{position:fixed;z-index:60;pointer-events:none;background:var(--pn);color:var(--fg);border:2px solid var(--ac);border-radius:8px;padding:6px 10px;font-weight:600;box-shadow:0 8px 24px #0008;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dr{user-select:none;-webkit-user-select:none}.sc.lift,.tile.lift{opacity:.35}
+.stack>.sc:last-child{aspect-ratio:488/680;border-radius:5%/3.6%}
+.chk{display:flex;gap:9px;align-items:flex-start;cursor:pointer}.chk input{width:20px;height:20px;flex:none;margin:2px 0 0;padding:0}
+dialog{padding:10px;width:min(94vw,560px);max-height:96dvh;overflow:auto}
+.dl2 .imgs{display:flex;gap:8px;justify-content:center}
+.dl2 .imgs img{min-width:0;flex:0 1 auto;max-width:100%;width:auto;height:auto;max-height:calc(100dvh - 215px);border-radius:4.5%/3.2%;object-fit:contain}
+.dl2 .imgs.two img{max-width:calc(50% - 4px)}
+.dl2 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.dl2 .ctl select{width:auto;flex:1 1 130px;min-width:0}
+.dl2 details{margin-top:6px}.dl2 details p{margin:6px 0}
+@media(max-width:640px){
+ table.rs,table.rs tbody,table.rs tr,table.rs td{display:block;width:100%}
+ table.rs tr.hd{display:none}
+ table.rs tr{padding:10px 0;border-bottom:1px solid var(--bd)}
+ table.rs td{border:0;padding:2px 0;word-break:break-word}
+ table.rs td:first-child{font-weight:600;font-size:15px}
+ table.rs td[data-l]:not(:first-child):not([data-l=""])::before{content:attr(data-l) ": ";color:var(--mut);font-size:12px}
+ table.rs td:last-child{padding-top:6px}table.rs td:last-child button{margin-right:6px}
+}
+</style></head><body><main>
+<h1>Commander Lab</h1>
+<p class="sub">Keep several decks, see their curve and land maths, and fix them with one click. Decks are saved in this browser.</p>
+<p id="status" role="status"></p>
+
+<div id="home">
+<section><h2>Your decks</h2><div id="deckgrid" class="dgrid"></div></section>
+<section><h2>Start a new deck</h2>
+<div class="two">
+<div><label for="nName">Deck name (optional)</label><input id="nName" placeholder="Defaults to the commander's name">
+<label for="nCmdr">Commander</label><div class="acw"><input id="nCmdr" placeholder="Start typing a commander"><ul class="acl" hidden></ul></div>
+<label for="nPartner">Partner / background (optional)</label><div class="acw"><input id="nPartner"><ul class="acl" hidden></ul></div></div>
+<div><label for="nList">Paste a list (optional)</label><textarea id="nList" placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;10 Forest"></textarea>
+<p class="note">Works with plain lists, Moxfield, Archidekt and MTG Arena exports. If you leave the commander blank, a Commander heading or tag in the list is used, then the first line.</p></div>
+</div>
+<button id="bCreate">Create deck</button></section>
+<section><h2>My categories</h2>
+<p class="note">These are available in every deck and cards are sorted into them automatically. Standard ones go by what a card does (draw, removal, ramp and so on). Your own are matched by their name against a card's name, type and text, so a category called Officers picks up Officer creatures. You can move any card yourself, and remove or rename any category.</p>
+<ul class="cl" id="catlist"></ul>
+<div class="bar" style="margin-top:10px"><input id="catn" placeholder="New category, e.g. Dilemmas" maxlength="40" aria-label="New category name"><button id="bCatAdd">Add category</button><button class="alt" id="bCatStd">Restore standard categories</button></div></section>
+</div>
+
+<div id="deckv" hidden>
+<div class="top"><a class="back" href="#/">← All decks</a><h2 id="dname"></h2>
+<div class="bar" style="margin:0"><button class="alt" id="bRen">Rename</button><button class="alt" id="bUndo">Undo last change</button><button class="alt" id="bCopy">Copy list</button><button class="alt" id="bDel">Delete deck</button></div></div>
+<nav class="tabs" role="tablist" aria-label="Deck sections">
+<button class="tab" role="tab" data-tab="list">Decklist</button><button class="tab" role="tab" data-tab="overview">Overview</button><button class="tab" role="tab" data-tab="mana">Mana</button><button class="tab" role="tab" data-tab="cuts">Cuts</button><button class="tab" role="tab" data-tab="bracket">Bracket</button><button class="tab" role="tab" data-tab="suggest">Suggestions</button><button class="tab" role="tab" data-tab="odds">Odds</button></nav>
+
+<div id="p-list" class="panel">
+<section>
+<div class="two">
+<div><label for="cmdr">Commander</label><div class="acw"><input id="cmdr" placeholder="Start typing a commander"><ul class="acl" hidden></ul></div>
+<p id="cmdrWarn" class="warn" hidden></p>
+<label for="partner">Partner / background (optional)</label><div class="acw"><input id="partner"><ul class="acl" hidden></ul></div></div>
+<div><label for="addn">Add a card</label>
+<div class="bar"><div class="acw"><input id="addn" placeholder="Start typing a card name"><ul class="acl" hidden></ul></div><input id="addq" type="number" value="1" min="1" style="width:70px;flex:none" aria-label="Quantity"><button id="bAdd">Add card</button></div></div>
+</div>
+<details><summary>Replace the whole list</summary><label for="deck">Paste a list (replaces this deck's cards)</label><textarea id="deck" placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;10 Forest"></textarea>
+<p class="note">A Commander heading or tag in the list sets the commander if this deck has none.</p><button id="bImp">Import list</button></details>
+</section>
+<section>
+<div class="bar"><label class="inl" for="grp">Group by</label><select id="grp" style="width:auto;flex:none"><option value="cat">My categories first, then type</option><option value="type">Card type</option><option value="role">Role (automatic)</option></select>
+<label class="inl"><input type="checkbox" id="auto" class="nf"> Sort into my categories automatically</label><button class="alt mini" id="bAuto">Auto-sort now</button>
+<label class="inl" for="sz">Size</label><select id="sz" style="width:auto;flex:none"><option value="150px">Small</option><option value="210px">Medium</option><option value="320px">Large</option></select>
+<label class="inl" for="vw">Show</label><select id="vw" style="width:auto;flex:none"><option value="stack">Stacked cards</option><option value="cards">Card grid</option><option value="list">List</option></select></div>
+<div id="listout"></div></section>
+</div>
+
+<p id="emptyNote" class="note" hidden>Add a commander and some cards on the Decklist tab to see this.</p>
+<div id="out" hidden>
+<div class="panel" id="p-overview" hidden>
+<section><h2>Mana curve</h2><div class="curve" id="curve"></div><div class="axis" id="axis"></div><div class="stat" id="stats"></div></section>
+<section><h2>Card roles</h2><div id="cats"></div></section>
+</div>
+<div class="panel" id="p-mana" hidden>
+<section><h2>Land count and colours</h2><div id="landrec"></div><div class="tbl"><table id="turns"></table></div><h2 style="margin-top:16px">Colour balance</h2><div id="colour"></div></section>
+<section><h2>Mana base builder</h2>
+<div id="lfpanel"></div>
+<div class="bar">
+<label class="inl" for="tier">Budget</label><select id="tier"><option value="0">Cheap: basics and tapped lands</option><option value="1" selected>Medium: check, fast, slow and pain lands</option><option value="2">Expensive: shocks and fetches</option><option value="3">cEDH: original duals and the rest</option><option value="4">Custom budget: cheapest printings</option></select>
+<span id="budbox" class="inl" hidden><label class="inl" for="bud">Spend up to</label><input id="bud" class="nf" type="number" min="0" step="1" value="50" style="width:90px"><select id="cur" aria-label="Currency"><option value="usd">USD ($)</option><option value="eur">EUR (€)</option></select></span>
+<label class="inl" for="mbN">Lands</label><input id="mbN" class="nf" type="number" min="20" max="60" style="width:80px">
+<label class="inl" for="lfmode">Lands matter</label><select id="lfmode"><option value="auto">Detect automatically</option><option value="yes">Treat as a landfall deck</option><option value="no">Not a landfall deck</option></select>
+</div>
+<div class="bar"><label class="inl"><input type="checkbox" id="mbKeep" class="nf"> Keep the nonbasic lands I already have</label><button id="bBuild">Build mana base</button><button class="alt" id="bUtil">Suggest utility lands</button><button class="alt" id="bEdhL">Add EDHREC top lands</button></div>
+<p class="note" id="mbhint"></p><div id="mbout"></div><div id="utilout"></div><div id="edhout"></div></section>
+</div>
+<div class="panel" id="p-cuts" hidden>
+<section id="revert" hidden><h2>Saved version before the cuts</h2><div id="revertbody"></div></section>
+<section id="plan" hidden><h2>Cut down to size</h2><div id="planbody"></div></section>
+<section><h2>Weakest cards and swaps</h2><div id="swaps"></div></section>
+</div>
+<div class="panel" id="p-bracket" hidden><section><h2>Bracket and Game Changers</h2><div id="brkout"></div></section></div>
+<div class="panel" id="p-suggest" hidden>
+<section><h2>Possible additions</h2><div id="adds"></div></section>
+<section><h2>Gaps in the deck</h2><div id="gaps"></div></section>
+</div>
+<div class="panel" id="p-odds" hidden>
+<section><h2>Hypergeometric calculator</h2>
+<div class="row">
+<div><label for="hN">Deck size</label><input id="hN" type="number" value="99"></div>
+<div><label for="hK">Copies in deck</label><input id="hK" type="number" value="37"></div>
+<div><label for="hn">Cards drawn</label><input id="hn" type="number" value="7"></div>
+<div><label for="hk">Number wanted</label><input id="hk" type="number" value="3"></div></div>
+<div class="stat" id="hres"></div>
+<p class="note">Fills in from your deck. Draw 7 for the opening hand, or 7 plus the turn number by that turn.</p></section>
+</div>
+</div>
+</div>
+<dialog id="dlg" aria-label="Card"></dialog>
+</main>
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ST;
+const status=t=>{clearTimeout(ST);$('#status').textContent=t;if(/^(Done|List copied|Mana base applied)/.test(t))ST=setTimeout(()=>{if($('#status').textContent===t)$('#status').textContent=''},3500)};
+const nk=n=>String(n).toLowerCase().split(' // ')[0].trim();
+const cl=n=>`<a href="#" data-card="${esc(n)}">${esc(n)}</a>`;
+const pct=x=>Number.isFinite(x)?(x*100).toFixed(1)+'%':'n/a';
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const NAME={W:'White',U:'Blue',B:'Black',R:'Red',G:'Green'};
+
+// ---------- saved decks ----------
+let S={decks:[],cur:null};
+try{S=JSON.parse(localStorage.getItem('commanderLab.v1'))||S}catch(e){}
+S.decks=S.decks||[];S.cats=S.cats||[];S.ui=S.ui||{grp:'cat',vw:'stack'};if(!S.ui.v2){S.ui.v2=1;if(S.ui.vw==='cards')S.ui.vw='stack'}S.decks.forEach(d=>{d.tags=d.tags||{};d.noauto=d.noauto||{}});
+const STD_CATS=[['std-ramp','Ramp','Ramp'],['std-draw','Card draw','Card draw'],['std-removal','Removal','Removal'],['std-wipe','Board wipes','Board wipe'],['std-counter','Counterspells','Counterspell'],['std-tutor','Tutors','Tutor'],['std-recur','Recursion','Recursion'],['std-token','Token makers','Token maker'],['std-protect','Protection','Protection']];
+const addStd=()=>{let n=0;for(const[id,name,std]of STD_CATS)if(!S.cats.some(c=>c.id===id)){S.cats.push({id,name,std});n++}return n};
+if(!S.seeded){addStd();S.seeded=1}
+if(S.ui.auto===undefined)S.ui.auto=true;
+const save=()=>{try{localStorage.setItem('commanderLab.v1',JSON.stringify(S))}catch(e){status('Could not save: this browser is blocking storage.')}};
+const D=()=>S.decks.find(d=>d.id===S.cur);
+function newDeck(name){const d={id:Date.now().toString(36)+Math.random().toString(36).slice(2,4),name,cmdr:'',partner:'',cards:{},prev:null,tags:{}};S.decks.push(d);S.cur=d.id;save();return d}
+function renderBar(){
+  const d=D();$('#dname').textContent=d?d.name:'';$('#cmdr').value=d?.cmdr||'';$('#partner').value=d?.partner||'';
+  const w=$('#cmdrWarn');w.hidden=!d||(!!d.cmdr&&!d.guess);
+  w.textContent=d&&!d.cmdr?'No commander set. Pick one above to get EDHREC suggestions and the right colour identity.':'The commander was taken from the first line of your list. If that is wrong, change it above.';
+}
+const keyOf=(cs,n)=>Object.keys(cs).find(x=>nk(x)===nk(n));
+const inc=(cs,n,k=1)=>{cs[n]=(cs[n]||0)+k};
+const decN=(cs,n,k=1)=>{const key=keyOf(cs,n);if(key&&(cs[key]-=k)<=0)delete cs[key]};
+async function mutate(fn){const d=D();d.prev=JSON.stringify(d.cards);fn(d.cards);save();await analyse()}
+
+// ---------- parsing ----------
+function parseList(text){
+  const cards={},cmdrs=[];let skip=false,sect='';
+  for(let line of text.split(/\r?\n/)){
+    line=line.trim();
+    if(!line){if(sect.startsWith('commander'))sect='';continue}
+    const h=line.match(/^(?:\/\/\s*)?(sideboard|maybeboard|commanders?|deck|companion|mainboard|main)\b[^a-z0-9]*$/i);
+    if(h){sect=h[1].toLowerCase();skip=/side|maybe|companion/.test(sect);continue}
+    if(/^(\/\/|#)/.test(line)||skip)continue;
+    const r=line.match(/^(\d+)x?\s+(.+)$/),qty=r?+r[1]:1,rest=r?r[2]:line;
+    const isC=/\[[^\]]*commander[^\]]*\]/i.test(rest)||/\*cmdr\*/i.test(rest)||sect.startsWith('commander');
+    const name=rest.replace(/\s*\[[^\]]*\]/g,'').replace(/\s*\^[^^]*\^/g,'').replace(/\s*\*\w+\*/g,'').replace(/\s*\([A-Za-z0-9]{2,6}\)\s*\S*$/,'').replace(/\s+\/\s+/,' // ').trim();
+    if(!name)continue;
+    if(isC&&cmdrs.length<2){cmdrs.push(name);continue}
+    cards[name]=(cards[name]||0)+qty;
+  }
+  return{cards,cmdrs};
+}
+const parse=t=>parseList(t).cards;
+
+// ---------- scryfall ----------
+const API='https://api.scryfall.com',CACHE=new Map();
+const put=c=>{CACHE.set(nk(c.name),c);return c};
+const get=n=>n?CACHE.get(nk(n))||null:null;
+async function named(n,mode='fuzzy'){try{const r=await fetch(`${API}/cards/named?${mode}=${encodeURIComponent(n)}`,{headers:{Accept:'application/json'}});await sleep(110);if(!r.ok)return null;const c=put(await r.json());CACHE.set(nk(n),c);return c}catch(e){return null}}
+async function load(names){
+  const need=[...new Set(names.filter(n=>n&&!CACHE.has(nk(n))))];
+  for(let i=0;i<need.length;i+=75){
+    const r=await fetch(API+'/cards/collection',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({identifiers:need.slice(i,i+75).map(name=>({name}))})});
+    if(!r.ok)throw new Error('Scryfall returned '+r.status);
+    const j=await r.json();j.data.forEach(put);
+    for(const f of j.not_found||[])if(!(await named(f.name)))CACHE.set(nk(f.name),null);
+    await sleep(110);
+  }
+}
+async function scrySearch(q){
+  try{const r=await fetch(API+'/cards/search?order=edhrec&unique=cards&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
+  if(!r.ok)return[];return((await r.json()).data||[]).map(put)}catch(e){return[]}
+}
+
+// ---------- card model (MDFC aware) ----------
+const faces=c=>c.card_faces?.length?c.card_faces:[c];
+const isL=f=>/\bLand\b/.test(f.type_line||'');
+const oracle=c=>c.oracle_text??faces(c).map(f=>f.oracle_text||'').join('\n');
+const prod=c=>[...new Set([...(c.produced_mana||[]),...faces(c).flatMap(f=>f.produced_mana||[])])];
+function kind(c){const l=faces(c).map(isL);return l[0]?'land':l.some(x=>x)?'mdfc':'spell'}
+const BT={Plains:'W',Island:'U',Swamp:'B',Mountain:'R',Forest:'G'};
+function srcOf(c){
+  const p=prod(c).filter(x=>'WUBRG'.includes(x));if(p.length)return p;
+  const m=/search your library for (?:a|an|up to \w+) ([^.]*?) cards?/i.exec(oracle(c));if(!m)return[];
+  const t=[...new Set((m[1].match(/Plains|Island|Swamp|Mountain|Forest/g)||[]).map(x=>BT[x]))];
+  return t.length?t:/basic land/i.test(m[1])?[...'WUBRG']:[];
+}
+const RULES=[
+ ['Board wipe',/destroy all|exile all|each creature|all creatures get -|damage to each (other )?creature/i],
+ ['Counterspell',/counter target/i],
+ ['Removal',/(destroy|exile) target|deals \d+ damage to (any target|target)|target (creature|opponent)[^.]*gets -|return target [^.]*to (its owner's|their owner's) hand/i],
+ ['Ramp',/\{T\}: Add|add (one|two|three|\{)|search your library for [^.]*land[^.]*(onto the battlefield|put (it|them) onto)|put [^.]*land card[^.]*onto the battlefield/i],
+ ['Card draw',/draw (a|two|three|four|x|that many|\w+) cards?|draws? a card|you may (play|cast) [^.]*from the top|exile the top [^.]*you may play/i],
+ ['Tutor',/search your library/i],
+ ['Recursion',/return [^.]*(card|creature|permanent)[^.]* from (your|a) graveyard/i],
+ ['Token maker',/create [^.]*token/i],
+ ['Protection',/hexproof|indestructible|protection from|phase out/i]];
+function categorise(c){
+  const k=kind(c);if(k==='land')return 'Land';
+  const o=k==='mdfc'?(faces(c)[0].oracle_text||''):oracle(c);
+  for(const[n,re]of RULES)if(re.test(o))return n;
+  const t=faces(c)[0].type_line||'';
+  for(const x of['Creature','Artifact','Enchantment','Planeswalker','Instant','Sorcery','Battle'])if(t.includes(x))return x+' (other)';
+  return 'Other';
+}
+
+// ---------- matching cards to my categories ----------
+const CAT_STOP=new Set(['the','and','for','card','cards','my','other','misc','stuff','good','best','new','old','all','any','deck','main','side','target','with','from','that']);
+const stem=w=>/ies$/.test(w)?w.slice(0,-3)+'y':/(ss|us|is)$/.test(w)?w:/(ses|xes|ches|shes)$/.test(w)?w.slice(0,-2):/s$/.test(w)?w.slice(0,-1):w;
+const catWords=n=>(n||'').toLowerCase().split(/[^a-z0-9']+/).filter(w=>w.length>=3&&!CAT_STOP.has(w)).map(stem).filter(w=>w.length>=3);
+const ROLE_WORDS=[['Board wipe',/\b(wipes?|sweepers?|wraths?|mass removal)\b/],['Ramp',/\b(ramp|rocks?|mana (rocks?|dorks?)|accelerat\w*|signets?)\b/],['Card draw',/\b(draw|cantrips?|card advantage|refuel)\b/],['Removal',/\b(removal|kill|spot|interaction)\b/],['Counterspell',/\b(counters?|counterspells?)\b/],['Tutor',/\b(tutors?)\b/],['Recursion',/\b(recursion|reanimat\w*|recur|graveyard)\b/],['Token maker',/\b(tokens?|go.?wide)\b/],['Protection',/\b(protection|protect|hexproof|shield\w*)\b/]];
+function catRole(cat){if(cat.std)return cat.std;const n=(cat.name||'').toLowerCase();for(const[r,re]of ROLE_WORDS)if(re.test(n))return r;return null}
+// how well a card fits a category: standard ones by what the card does, custom ones by the category's words in the card's name, type line and text
+function catScore(c,role,cat){
+  let sc=0;const r=catRole(cat);if(r&&r===role)sc=3;
+  if(!cat.std){
+    const ws=catWords(cat.name);
+    if(ws.length){
+      const f=faces(c)[0],nm=c.name.toLowerCase(),ty=(f.type_line||c.type_line||'').toLowerCase(),tx=((kind(c)==='mdfc'?f.oracle_text:oracle(c))||'').toLowerCase();
+      for(const w of ws){if(nm.includes(w))sc=Math.max(sc,5);else if(ty.includes(w))sc=Math.max(sc,4);else if(w.length>=4&&tx.includes(w))sc=Math.max(sc,2.5)}
+    }
+  }
+  return sc;
+}
+function bestCat(c,cats){
+  const role=categorise(c);let best=null,bs=2.49;
+  for(const cat of cats){const sc=catScore(c,role,cat);if(sc>bs){bs=sc;best=cat}}
+  return best;
+}
+
+// ---------- maths ----------
+const lf=[0];for(let i=1;i<=400;i++)lf[i]=lf[i-1]+Math.log(i);
+const C=(n,k)=>k<0||k>n?-Infinity:lf[n]-lf[k]-lf[n-k];
+const pmf=(N,K,n,k)=>Math.exp(C(K,k)+C(N-K,n-k)-C(N,n))||0;
+const geq=(N,K,n,k)=>{let s=0;for(let i=k;i<=Math.min(K,n);i++)s+=pmf(N,K,n,i);return Math.min(1,s)};
+function calc(){
+  const[N,K,n,k]=['hN','hK','hn','hk'].map(i=>+$('#'+i).value);
+  if(!(N>0&&K>=0&&n>=0&&K<=N&&n<=N)){$('#hres').innerHTML='<span class="warn">Copies and draws cannot exceed the deck size.</span>';return}
+  $('#hres').innerHTML=`<div><b>${pct(pmf(N,K,n,k))}</b><span>exactly ${k}</span></div><div><b>${pct(geq(N,K,n,k))}</b><span>${k} or more</span></div><div><b>${pct(1-geq(N,K,n,k+1))}</b><span>${k} or fewer</span></div><div><b>${pct(geq(N,K,n,1))}</b><span>at least one</span></div>`;
+}
+['hN','hK','hn','hk'].forEach(i=>$('#'+i).addEventListener('input',calc));
+
+const nonland=it=>it.filter(d=>d.k!=='land');
+const landEq=it=>it.reduce((a,d)=>a+d.q*(d.k==='land'?1:d.k==='mdfc'?.5:0),0);
+const avgOf=it=>{const n=nonland(it),t=n.reduce((a,d)=>a+d.q,0);return n.reduce((a,d)=>a+d.cmc*d.q,0)/(t||1)};
+const cheapOf=it=>nonland(it).filter(d=>d.cmc<=2&&(d.cat==='Ramp'||d.cat==='Card draw')).reduce((a,d)=>a+d.q,0);
+let LFBONUS=0;
+const rec=it=>31.42+3.13*avgOf(it)-0.28*cheapOf(it)+LFBONUS;
+function pipOf(c,acc,q){for(const[,s]of(c.mana_cost||faces(c)[0].mana_cost||'').matchAll(/\{([^}]+)\}/g)){const t=s.split('/').filter(x=>x.length===1&&'WUBRG'.includes(x));t.forEach(x=>acc[x]+=q/t.length)}}
+function stats(it,cm){
+  const pip={W:0,U:0,B:0,R:0,G:0},src={...pip},cid=new Set(cm.flatMap(c=>c.color_identity||[]));
+  for(const d of it){const w=d.k==='land'?1:d.k==='mdfc'?.5:0;if(d.k!=='land')pipOf(d.c,pip,d.q);if(w)for(const x of srcOf(d.c))if(x in src&&(!cid.size||cid.has(x)))src[x]+=w*d.q}
+  cm.forEach(c=>pipOf(c,pip,1));return{pip,src};
+}
+function colourTable(st,ci){
+  const tp=sum(st.pip)||1,ts=sum(st.src)||1,f=x=>+x.toFixed(1);
+  const rows=[...'WUBRG'].filter(x=>ci.includes(x)||st.pip[x]).map(x=>`<tr><td>${NAME[x]}</td><td>${f(st.pip[x])}</td><td>${pct(st.pip[x]/tp)}</td><td>${f(st.src[x])}</td><td>${pct(st.src[x]/ts)}</td></tr>`);
+  return`<div class="tbl"><table><tr><th>Colour</th><th>Mana symbols in costs</th><th>Share</th><th>Land sources</th><th>Share</th></tr>${rows.join('')}</table></div><p class="note">Dual lands count once for each colour they make, so source shares run a little high.</p>`;
+}
+
+// ---------- cut planner ----------
+const cutPool=items=>nonland(items).filter(x=>x.k!=='mdfc');
+const FLOOR={'Ramp':8,'Card draw':7,'Removal':5,'Board wipe':1};
+let PLAN=[];
+function planCuts(src,n,cm){
+  const it=src.map(d=>({...d})),out={},why={};
+  const cnt=k=>it.filter(d=>d.cat===k).reduce((a,d)=>a+d.q,0);
+  const pop=d=>d.p!=null?d.p*100:Math.max(0,100-Math.log10(d.c.edhrec_rank||2e4)*20);
+  const drop=(d,w)=>{d.q--;out[d.name]=(out[d.name]||0)+1;why[d.name]=why[d.name]||w;if(d.q<1)it.splice(it.indexOf(d),1)};
+  for(let i=0;i<n;i++){
+    const L=landEq(it),r=rec(it),st=stats(it,cm);let done=false;
+    if(L-r>=1){
+      const tp=sum(st.pip)||1,ts=sum(st.src)||1;let best=null,bs=-9;
+      for(const d of it){
+        if(d.k!=='land'||!/Basic/.test(d.c.type_line))continue;
+        const x=srcOf(d.c).find(y=>y in st.src);
+        if(x&&st.pip[x]>0&&st.src[x]<=7)continue;
+        const s=x?st.src[x]/ts-st.pip[x]/tp:1;
+        if(s>bs){bs=s;best=d}
+      }
+      if(!best){let lo=1e9;for(const d of it)if(d.k==='land'&&srcOf(d.c).length<=1&&pop(d)<lo){lo=pop(d);best=d}}
+      if(best){const x=srcOf(best.c).find(y=>y in st.src);drop(best,x?`${NAME[x]} sources are ${pct(st.src[x]/ts)} of the mana but only ${pct(st.pip[x]/tp)} of the colour symbols`:'Utility land the curve no longer needs');done=true}
+    }
+    if(done)continue;
+    let pick=null,lo=1e9;
+    // spell-lands count as lands, so they only get cut as a last resort
+    const spare=!it.some(d=>d.k!=='land'&&d.k!=='mdfc'&&!(FLOOR[d.cat]&&cnt(d.cat)-1<FLOOR[d.cat]));
+    for(const d of it){
+      if(d.k==='land'||(d.k==='mdfc'&&!spare)||(FLOOR[d.cat]&&cnt(d.cat)-1<FLOOR[d.cat]))continue;
+      const s=pop(d)-2.5*d.cmc+(['Ramp','Card draw','Removal'].includes(d.cat)&&d.cmc<=3?10:0);
+      if(s<lo){lo=s;pick=d}
+    }
+    if(!pick)break;
+    drop(pick,`${d_p(pick)} · mana value ${pick.cmc}`);
+  }
+  return{list:Object.entries(out).map(([name,n])=>({name,n,why:why[name]})),after:it};
+}
+const d_p=d=>d.p!=null?`In ${pct(d.p)} of decks for this commander`:'Low overall popularity';
+
+// ---------- lands matter ----------
+const LFR=[
+ [/landfall|whenever (?:a|an|one or more) (?:[a-z-]+ ){0,2}lands? (?:you control )?enters?|whenever you play a land|when you play a land/i,3,1],
+ [/additional lands?/i,2,1],
+ [/(?:for each|number of) lands?(?: you control)?|lands you control|lands? cards? in (?:your|all) graveyards?/i,2,0]];
+const LFRAMP=/search your library for [^.]*land|put [^.]*land cards? [^.]*onto the battlefield|land card from your (?:hand|graveyard)/i;
+function detectLF(sp,cm){
+  const hits=[];let score=0,trig=0,ramp=0;
+  const scan=(c,mult,q)=>{
+    const o=kind(c)==='mdfc'?(faces(c)[0].oracle_text||''):oracle(c);let w=0,t=false;
+    for(const[re,wt,tr]of LFR)if(re.test(o)){w=Math.max(w,wt);if(tr)t=true}
+    if(w){score+=w*mult;hits.push({name:c.name,w:w*mult});if(t)trig++}
+    else if(LFRAMP.test(o))ramp+=q*.25;
+  };
+  sp.forEach(d=>scan(d.c,1,d.q));cm.forEach(c=>scan(c,3,1));
+  score+=Math.min(3,ramp);
+  const level=score>=10?2:score>=5?1:0;
+  return{score,level,fetchy:trig>=2&&level>0,cards:hits.sort((a,b)=>b.w-a.w).map(h=>h.name)};
+}
+function lfOf(items,cm,mode){
+  const r=detectLF(nonland(items),cm);
+  if(mode==='yes')return{...r,level:2,fetchy:true,forced:true};
+  if(mode==='no')return{...r,level:0,fetchy:false,forced:true};
+  return r;
+}
+
+// ---------- mana base builder ----------
+// min = cheapest tier that uses it (0 cheap, 1 medium, 2 expensive, 3 cEDH); tap = how much of a land enters tapped;
+// q = quality as a fixer; lf = landfall multiplier; fetch = thins or fetches basics
+// ---- prices: cheapest paper printing on Scryfall, cached for a day ----
+const CURS={usd:{sym:'$',keys:['usd','usd_foil','usd_etched']},eur:{sym:'€',keys:['eur','eur_foil']}};
+let PRICES={};
+try{const j=JSON.parse(localStorage.getItem('commanderLab.prices'));if(j&&Date.now()-j.t<864e5)PRICES=j.p||{}}catch(e){}
+const savePrices=()=>{try{localStorage.setItem('commanderLab.prices',JSON.stringify({t:Date.now(),p:PRICES}))}catch(e){}};
+async function cheapest(name,cur){
+  const k=cur+'|'+nk(name);if(k in PRICES)return PRICES[k];
+  let v=null;
+  try{
+    const r=await fetch(`${API}/cards/search?unique=prints&order=${cur}&dir=asc&q=${encodeURIComponent('!"'+name+'" game:paper')}`,{headers:{Accept:'application/json'}});
+    if(r.ok){for(const c of(await r.json()).data||[])for(const key of CURS[cur].keys){const x=parseFloat(c.prices&&c.prices[key]);if(x>0&&(v===null||x<v))v=x}}
+    else if(r.status!==404)return undefined;
+  }catch(e){return undefined}
+  PRICES[k]=v;return v;
+}
+async function priceMap(names,cur,note){
+  const need=[...new Set(names)],out={};let n=0;
+  for(let i=0;i<need.length;i+=4){
+    await Promise.all(need.slice(i,i+4).map(async x=>{out[nk(x)]=await cheapest(x,cur);n++;if(note)note(`Pricing lands, ${n} of ${need.length}…`)}));
+    await sleep(120);
+  }
+  savePrices();return out;
+}
+const budgetOf=()=>({cur:$('#cur').value,sym:CURS[$('#cur').value].sym,amt:Math.max(0,+$('#bud').value||0)});
+// which pool lands could possibly be used in these colours, so only those get priced
+function poolFor(ci,lm){
+  return POOL.filter(p=>{const cc=[...p.col].filter(x=>ci.includes(x)),C=CLS[p.cls];
+    if(p.cls==='util')return lm&&lm.level===2;if(C.fetch)return cc.length>=1;
+    return ci.length>=2&&cc.length>=2&&(p.col.length===5||cc.length===p.col.length)});
+}
+async function affordable(rows,nameOf){
+  if(+$('#tier').value!==4)return rows;
+  const B=budgetOf(),pm=await priceMap(rows.map(nameOf),B.cur,status);
+  return rows.filter(r=>{const p=pm[nk(nameOf(r))];r.price=p;return p!=null&&p<=B.amt});
+}
+const CLS={
+ any:{min:0,tap:0,q:1.3,lab:'Taps for any of your colours'},
+ og:{min:3,tap:0,q:1,lab:'Original dual'},
+ shock:{min:2,tap:0,q:.95,lab:'Shock land'},
+ fetch:{min:2,tap:0,q:.85,lab:'Fetch land',fetch:1,lf:1.8},
+ fast:{min:1,tap:.25,q:.9,lab:'Fast land'},
+ check:{min:1,tap:.15,q:.85,lab:'Check land'},
+ triome:{min:1,tap:1,q:.85,lab:'Triome, enters tapped'},
+ painany:{min:2,tap:0,q:.8,lab:'Any colour, costs life'},
+ pain:{min:1,tap:0,q:.75,lab:'Pain land'},
+ vista:{min:2,tap:0,q:.75,lab:'Basic fetch',fetch:1,lf:1.8},
+ slow:{min:1,tap:.5,q:.7,lab:'Slow land'},
+ battle:{min:1,tap:.4,q:.7,lab:'Battle land'},
+ tri3:{min:0,tap:1,q:.7,lab:'Tri-land, enters tapped'},
+ temple:{min:0,tap:1,q:.62,lab:'Scry land, enters tapped'},
+ fabled:{min:1,tap:.6,q:.6,lab:'Basic fetch, usually tapped',fetch:1,lf:1.8},
+ campus:{min:0,tap:1,q:.6,lab:'Scry land, enters tapped'},
+ path:{min:0,tap:1,q:.6,lab:'Any of your colours, enters tapped'},
+ bounce:{min:0,tap:1,q:.6,lab:'Bounce land, enters tapped',lf:1.8},
+ exotic:{min:1,tap:0,q:.55,lab:'Taps for most colours'},
+ gain:{min:0,tap:1,q:.55,lab:'Gain land, enters tapped'},
+ gate:{min:0,tap:1,q:.5,lab:'Guildgate, enters tapped'},
+ tapfetch:{min:0,tap:1,q:.45,lab:'Basic fetch, enters tapped',fetch:1,lf:2.2},
+ util:{min:0,tap:1,q:.5,lab:'Landfall engine, enters tapped'}};
+const POOL=[];
+[['any','Command Tower:WUBRG'],
+ ['og','Tundra:WU|Underground Sea:UB|Badlands:BR|Taiga:RG|Savannah:GW|Scrubland:WB|Volcanic Island:UR|Bayou:BG|Plateau:RW|Tropical Island:GU'],
+ ['shock','Hallowed Fountain:WU|Watery Grave:UB|Blood Crypt:BR|Stomping Ground:RG|Temple Garden:GW|Godless Shrine:WB|Steam Vents:UR|Overgrown Tomb:BG|Sacred Foundry:RW|Breeding Pool:GU'],
+ ['fetch','Flooded Strand:WU|Polluted Delta:UB|Bloodstained Mire:BR|Wooded Foothills:RG|Windswept Heath:GW|Marsh Flats:WB|Scalding Tarn:UR|Verdant Catacombs:BG|Arid Mesa:RW|Misty Rainforest:GU'],
+ ['fast','Seachrome Coast:WU|Darkslick Shores:UB|Blackcleave Cliffs:BR|Copperline Gorge:RG|Razorverge Thicket:GW|Concealed Courtyard:WB|Spirebluff Canal:UR|Blooming Marsh:BG|Inspiring Vantage:RW|Botanical Sanctum:GU'],
+ ['check','Glacial Fortress:WU|Drowned Catacomb:UB|Dragonskull Summit:BR|Rootbound Crag:RG|Sunpetal Grove:GW|Isolated Chapel:WB|Sulfur Falls:UR|Woodland Cemetery:BG|Clifftop Retreat:RW|Hinterland Harbor:GU'],
+ ['slow','Deserted Beach:WU|Shipwreck Marsh:UB|Haunted Ridge:BR|Rockfall Vale:RG|Overgrown Farmland:GW|Shattered Sanctum:WB|Stormcarved Coast:UR|Deathcap Glade:BG|Sundown Pass:RW|Dreamroot Cascade:GU'],
+ ['pain','Adarkar Wastes:WU|Underground River:UB|Sulfurous Springs:BR|Karplusan Forest:RG|Brushland:GW|Caves of Koilos:WB|Shivan Reef:UR|Llanowar Wastes:BG|Battlefield Forge:RW|Yavimaya Coast:GU'],
+ ['battle','Prairie Stream:WU|Sunken Hollow:UB|Smoldering Marsh:BR|Cinder Glade:RG|Canopy Vista:GW'],
+ ['painany','City of Brass:WUBRG|Mana Confluence:WUBRG'],
+ ['exotic','Exotic Orchard:WUBRG'],
+ ['path','Path of Ancestry:WUBRG'],
+ ['triome','Indatha Triome:WBG|Ketria Triome:GUR|Raugrin Triome:URW|Savai Triome:RWB|Zagoth Triome:BGU|Jetmir\'s Garden:RGW|Raffine\'s Tower:WUB|Xander\'s Lounge:UBR|Spara\'s Headquarters:GWU|Ziatora\'s Proving Ground:BRG'],
+ ['tri3','Brokers Hideout:GWU|Obscura Storefront:WUB|Maestros Theater:UBR|Riveteers Overlook:BRG|Cabaretti Courtyard:RGW'],
+ ['temple','Temple of Enlightenment:WU|Temple of Deceit:UB|Temple of Malice:BR|Temple of Abandon:RG|Temple of Plenty:GW|Temple of Silence:WB|Temple of Epiphany:UR|Temple of Malady:BG|Temple of Triumph:RW|Temple of Mystery:GU'],
+ ['gain','Tranquil Cove:WU|Dismal Backwater:UB|Bloodfell Caves:BR|Rugged Highlands:RG|Blossoming Sands:GW|Scoured Barrens:WB|Swiftwater Cliffs:UR|Jungle Hollow:BG|Wind-Scarred Crag:RW|Thornwood Falls:GU'],
+ ['gate','Azorius Guildgate:WU|Dimir Guildgate:UB|Rakdos Guildgate:BR|Gruul Guildgate:RG|Selesnya Guildgate:GW|Orzhov Guildgate:WB|Izzet Guildgate:UR|Golgari Guildgate:BG|Boros Guildgate:RW|Simic Guildgate:GU'],
+ ['campus','Lorehold Campus:RW|Prismari Campus:UR|Quandrix Campus:GU|Silverquill Campus:WB|Witherbloom Campus:BG'],
+ ['bounce','Azorius Chancery:WU|Dimir Aqueduct:UB|Rakdos Carnarium:BR|Gruul Turf:RG|Selesnya Sanctuary:GW|Orzhov Basilica:WB|Izzet Boilerworks:UR|Golgari Rot Farm:BG|Boros Garrison:RW|Simic Growth Chamber:GU'],
+ ['tapfetch','Evolving Wilds:WUBRG|Terramorphic Expanse:WUBRG'],
+ ['fabled','Fabled Passage:WUBRG'],
+ ['vista','Prismatic Vista:WUBRG'],
+ ['util','Myriad Landscape:']
+].forEach(([cls,s])=>s.split('|').forEach(x=>{const[n,col]=x.split(':');POOL.push({n,cls,col})}));
+const TIERS=[{name:'Cheap',frac:.35,tap:1},{name:'Medium',frac:.5,tap:.8},{name:'Expensive',frac:.7,tap:.6},{name:'cEDH',frac:.85,tap:.2},{name:'Custom budget',frac:.85,tap:.8}];
+const BASIC={W:'Plains',U:'Island',B:'Swamp',R:'Mountain',G:'Forest'};
+const tapBase=avg=>avg<=2.4?3:avg<=3?5:avg<=3.6?7:9;
+// fewest sources that give about an 80% chance of the coloured mana by the turn matching the card (turn 3 at the earliest)
+const needSrc=(p,cmc)=>{const seen=7+Math.max(cmc,3);for(let s=p;s<=99;s++)if(geq(99,s,seen,p)>=.8)return s;return 99};
+function colourNeeds(spells,cm,cols,N){
+  const rows={},pips={W:0,U:0,B:0,R:0,G:0};cols.forEach(x=>rows[x]=[]);
+  const feed=(c,cmc,q)=>{const p={W:0,U:0,B:0,R:0,G:0};pipOf(c,p,1);for(const x of cols)if(p[x]>.01)rows[x].push({n:needSrc(Math.ceil(p[x]-.01),cmc),q})};
+  spells.forEach(d=>{feed(d.c,d.cmc,d.q);pipOf(d.c,pips,d.q)});cm.forEach(c=>{feed(c,c.cmc,3);pipOf(c,pips,1)});
+  const need={};
+  for(const x of cols){
+    const r=rows[x].sort((a,b)=>b.n-a.n),tot=r.reduce((a,y)=>a+y.q,0);let cum=0,pick=0;
+    for(const y of r){cum+=y.q;pick=y.n;if(cum>=Math.min(3,tot))break}
+    need[x]=Math.min(Math.round(N*.62),tot&&tot<=2?Math.min(pick,11):pick);
+  }
+  // multicolour lands let one land count for several colours, but only so far: scale targets that no land base could reach
+  const tot=sum(need),F=N*(1+.3*Math.max(0,cols.length-1));
+  if(tot>F)for(const x of cols)need[x]=Math.round(need[x]*F/tot);
+  return{need,pips};
+}
+function keptOf(items){
+  return items.filter(d=>d.k==='land'&&!/Basic/.test(d.c.type_line||'')).map(d=>{
+    const o=oracle(d.c)||'',t=/enters (?:the battlefield )?tapped/i.test(o),cond=/unless|if you control|you may pay|if an? /i.test(o);
+    return{n:d.name,col:srcOf(d.c),tap:t?(cond?.3:1):0};
+  });
+}
+function buildBase(o){
+  const{spells,cm,ci,tier,N,lm,avg}=o,locked=o.locked||[],T=TIERS[tier],B=tier===4,tl=Math.min(tier,3),prices=o.prices||{},budget=o.budget||0;let spent=0;const cols=[...'WUBRG'].filter(x=>ci.includes(x));
+  const{need,pips}=colourNeeds(spells,cm,cols,N);
+  const s={};cols.forEach(x=>s[x]=0);
+  const chosen=[],used=new Set(),fetchRef={};let tapUsed=0,fetches=0;
+  const tapLimit=Math.round(tapBase(avg)*T.tap)+(lm.level===2?3:0),fetchCap=lm.level===2?9:lm.level===1?5:4;
+  const take=(e,C,cc,pr=0)=>{e.price=pr;spent+=pr;chosen.push(e);used.add(nk(e.n));tapUsed+=e.tap;cc.forEach(x=>s[x]++);if(C&&C.fetch){fetches++;cc.forEach(x=>fetchRef[x]=1)}};
+  for(const L of locked)take({n:L.n,cls:'kept',col:L.col.join(''),tap:L.tap,lab:'Kept from your list'},null,L.col.filter(x=>x in s));
+  const cap=Math.max(chosen.length,Math.min(N-cols.length*2,Math.round(N*T.frac)+(lm.level?2:0)));
+  const mult=C=>!C.lf||!lm.level?1:lm.level===2?C.lf:1+(C.lf-1)*.4;
+  while(chosen.length<cap){
+    let best=null,bs=.25,bpr=0;
+    for(const p of POOL){
+      const C=CLS[p.cls];if(C.min>tl||used.has(nk(p.n)))continue;
+      const cc=[...p.col].filter(x=>x in s);
+      if(p.cls==='painany'&&cols.length<3&&tier<3)continue;
+      if(p.cls==='util'){if(lm.level!==2)continue}
+      else if(C.fetch){if(!cc.length||fetches>=fetchCap||(cols.length<2&&!lm.level))continue}
+      else if(cols.length<2||cc.length<2||(p.col.length<5&&cc.length<p.col.length))continue;
+      if(tapUsed+C.tap>tapLimit+1e-9)continue;
+      let pr=0;
+      if(B){pr=prices[nk(p.n)];if(pr==null)continue;if(spent+pr+.12*Math.max(0,cap-chosen.length-1)>budget+1e-9)continue}
+      let g=0;
+      if(p.cls==='util')g=.9;
+      else{
+        for(const x of cc)g+=need[x]>0?Math.max(0,need[x]-s[x])/need[x]*.85+.15:0;
+        if(C.fetch){g*=Math.min(1,cc.length/2+.25);if(lm.level)g=Math.max(g,.6)}
+      }
+      const sc=g*C.q*mult(C)/(B?1+pr/Math.max(.4,budget/Math.max(1,cap)*4):1);if(sc>bs){bs=sc;best=p;bpr=pr}
+    }
+    if(!best)break;
+    const C=CLS[best.cls];
+    take({n:best.n,cls:best.cls,col:best.col,tap:C.tap,lab:C.lab},C,best.cls==='util'?[]:[...best.col].filter(x=>x in s),bpr);
+  }
+  const basics={};cols.forEach(x=>basics[x]=0);let left=Math.max(0,N-chosen.length);
+  const give=(x,k)=>{k=Math.min(k,left);basics[x]+=k;s[x]+=k;left-=k};
+  for(const x of cols)if(fetchRef[x])give(x,2);
+  for(const x of cols)if(!basics[x]&&need[x]>0)give(x,1);
+  while(left>0&&cols.length){let bx=cols[0],bd=-1e9;for(const x of cols){const d=need[x]-s[x]+pips[x]*.001;if(d>bd){bd=d;bx=x}}give(bx,1)}
+  return{spent,budget,nonbasic:chosen,basics,wastes:cols.length?0:left,need,pips,s,tapUsed,tapLimit,fetches,total:chosen.length+Math.max(0,N-chosen.length)};
+}
+let CTX=null,BUILT=null;
+function mbHtml(r,o){
+  const order=Object.keys(CLS),nb=[...r.nonbasic].sort((a,b)=>order.indexOf(a.cls)-order.indexOf(b.cls));
+  const colTxt=e=>!e.col?'Colourless':e.col.length===5?'All colours':[...e.col].filter(x=>x in r.need).map(x=>NAME[x]).join(', ')||'Colourless';
+  const bl=Object.entries(r.basics).filter(([,q])=>q).map(([x,q])=>`${BASIC[x]} ×${q}`);if(r.wastes)bl.push(`Wastes ×${r.wastes}`);
+  const after=o.spellQty+r.total,diff=after-o.target,keepN=Math.max(20,o.target-o.spellQty);
+  return`<p><b>${r.total} lands</b>, ${TIERS[o.tier].name.toLowerCase()} mana base: ${nb.length} nonbasic and ${r.total-nb.length} basic, with about ${r.tapUsed.toFixed(1)} entering tapped.</p>`
+  +(o.lm.level?`<p>Lands-matter plan: ${r.fetches} fetch-type land${r.fetches===1?'':'s'} included and the tapped-land limit raised to ${r.tapLimit}.</p>`:'')
+  +(o.budget?`<p>Estimated cost of the nonbasic lands: <b>${o.budget.sym}${r.spent.toFixed(2)}</b> of your ${o.budget.sym}${r.budget} budget, using the cheapest paper printing of each on Scryfall. Lands you already own are free.</p>`:'')
+  +(nb.length?`<div class="tbl"><table><tr><th>Land</th><th>Type</th><th>Colours</th>${o.budget?'<th>Cheapest</th>':''}</tr>${nb.map(e=>`<tr><td>${cl(e.n)}</td><td>${esc(e.lab)}</td><td>${colTxt(e)}</td>${o.budget?`<td>${e.cls==='kept'?'owned':o.budget.sym+(e.price||0).toFixed(2)}</td>`:''}</tr>`).join('')}</table></div>`:'<p>No nonbasic land helps this deck enough, so it runs basics only.</p>')
+  +`<p>Basics: ${bl.join(', ')||'none'}</p>`
+  +(Object.keys(r.need).length?`<div class="tbl"><table><tr><th>Colour</th><th>Target sources</th><th>Built</th><th>Mana symbols</th><th></th></tr>${Object.keys(r.need).map(x=>`<tr><td>${NAME[x]}</td><td>${r.need[x]}</td><td>${r.s[x]}</td><td>${+r.pips[x].toFixed(1)}</td><td>${r.s[x]>=r.need[x]-1?'On target':'<span class="warn">Below target</span>'}</td></tr>`).join('')}</table></div>`:'')
+  +`<p>With this base the deck has ${after} cards besides the commander (target ${o.target}).${diff>0?` Cut ${diff} spells afterwards, or set the land count to ${keepN} to stay at ${o.target}.`:diff<0?` Add ${-diff} spells, or set the land count to ${keepN} to stay at ${o.target}.`:''}</p>`
+  +`<p><button data-act="mbapply">Apply this mana base</button></p>`
+  +`<p class="note">Applying replaces every land in the deck and can be undone with Undo last change. Target sources are the fewest that give about an 80% chance of the right colour by the turn matching each card's mana value (turn 3 at the earliest). Fetch lands count towards each colour they can find. Colourless utility lands are not added, so swap a basic for your favourites.</p>`;
+}
+
+// ---------- utility lands ----------
+// [name, cheapest budget tier (0 cheap .. 3 cEDH, a rough price guide), tags, what it does]
+const UTIL=[
+ ["Rogue's Passage",0,'voltron',"{4}, {T}: target creature can't be blocked this turn"],
+ ["Shizo, Death's Storehouse",1,'voltron',"{B}, {T}: a legendary creature gains fear"],
+ ["Sunhome, Fortress of the Legion",0,'voltron,creatures',"{2}{R}{W}, {T}: a creature gains double strike"],
+ ["Slayers' Stronghold",0,'voltron,creatures',"{R}{W}, {T}: +2/+0, vigilance and haste"],
+ ["Kessig Wolf Run",0,'voltron,creatures',"{X}{R}{G}, {T}: +X/+0 and trample"],
+ ["Mutavault",1,'creatures',"Becomes a 2/2 creature of every creature type for {1}"],
+ ["Mishra's Foundry",0,'creatures,artifacts',"Becomes a 2/2 artifact creature and pumps an attacker"],
+ ["Cavern of Souls",1,'tribal,creatures',"Your chosen creature type gets coloured mana and can't be countered"],
+ ["Gaea's Cradle",3,'creatures',"Taps for {G} per creature you control"],
+ ["Winding Canyons",1,'creatures',"{2}, {T}: creature spells have flash this turn"],
+ ["Emergence Zone",0,'creatures,spells',"{1}, {T}, sacrifice: cast spells with flash this turn"],
+ ["Castle Garenbrig",0,'creatures',"{2}{G}{G}, {T}: six {G} for creature spells and creature abilities"],
+ ["Castle Embereth",0,'creatures,tokens',"{1}{R}{R}, {T}: creatures get +1/+0"],
+ ["Gavony Township",0,'counters,creatures',"{2}{G}{W}, {T}: a +1/+1 counter on each creature you control"],
+ ["Oran-Rief, the Vastwood",0,'counters,creatures',"Puts +1/+1 counters on green creatures that entered this turn"],
+ ["Nesting Grounds",0,'counters',"{1}, {T}: move a counter from one of your permanents to another"],
+ ["Castle Ardenvale",0,'tokens',"{2}{W}{W}, {T}: makes a 1/1 Human each turn"],
+ ["Kher Keep",0,'tokens,sacrifice',"{1}{R}, {T}: makes a 0/1 Kobold"],
+ ["Westvale Abbey",1,'tokens,sacrifice',"{5}, {T}, pay 1 life: makes a 1/1 token, and it flips if you sacrifice five creatures"],
+ ["Sokenzan, Crucible of Defiance",1,'tokens,general',"Channel: two 1/1 hasty Spirit tokens"],
+ ["Phyrexian Tower",1,'sacrifice',"{T}, sacrifice a creature: add {B}{B}"],
+ ["Treasure Vault",0,'sacrifice,artifacts',"Sacrifice it to make Treasure tokens"],
+ ["Volrath's Stronghold",1,'graveyard,creatures',"{1}{B}, {T}: put a creature card from your graveyard on top of your library"],
+ ["Memorial to Folly",0,'graveyard,creatures',"{2}{B}, {T}, sacrifice: return a creature card from your graveyard to your hand"],
+ ["Mortuary Mire",0,'graveyard,creatures',"When it enters, put a creature card from your graveyard on top of your library"],
+ ["Takenuma, Abandoned Mire",1,'graveyard,creatures,general',"Channel: mill three, then return a creature or planeswalker card to your hand"],
+ ["Haunted Fengraf",0,'graveyard,creatures',"{3}, {T}, sacrifice: return a random creature card from your graveyard to your hand"],
+ ["Buried Ruin",0,'graveyard,artifacts',"{2}, {T}, sacrifice: return an artifact card from your graveyard to your hand"],
+ ["Academy Ruins",1,'graveyard,artifacts',"{1}{U}, {T}: put an artifact card from your graveyard on top of your library"],
+ ["Urza's Saga",2,'artifacts',"Makes Constructs that grow with your artifacts, then fetches a 0 or 1 mana artifact"],
+ ["Inventors' Fair",1,'artifacts',"Gains life with three artifacts, and can sacrifice to tutor an artifact"],
+ ["Spire of Industry",0,'artifacts',"Taps for any colour while you control an artifact"],
+ ["Darksteel Citadel",0,'artifacts',"An indestructible artifact land"],
+ ["Seat of the Synod",0,'artifacts',"An artifact land that taps for {U}"],
+ ["Vault of Whispers",0,'artifacts',"An artifact land that taps for {B}"],
+ ["Great Furnace",0,'artifacts',"An artifact land that taps for {R}"],
+ ["Tree of Tales",0,'artifacts',"An artifact land that taps for {G}"],
+ ["Ancient Den",0,'artifacts',"An artifact land that taps for {W}"],
+ ["Mystic Sanctuary",0,'spells',"Puts an instant or sorcery card from your graveyard on top of your library"],
+ ["Reliquary Tower",0,'draw',"No maximum hand size, for decks that draw a lot"],
+ ["Castle Locthwain",0,'draw',"{1}{B}{B}, {T}: draw a card, then lose life equal to your hand size"],
+ ["Myriad Landscape",0,'landfall',"Fetches two basics for extra landfall triggers"],
+ ["Field of the Dead",1,'landfall',"Makes Zombies once you control seven differently named lands"],
+ ["Command Beacon",0,'general',"Puts your commander into your hand from the command zone"],
+ ["Boseiju, Who Endures",1,'general',"Channel: destroy an artifact, enchantment or nonbasic land"],
+ ["Otawara, Soaring City",1,'general',"Channel: return an artifact, creature, enchantment or planeswalker to its owner's hand"],
+ ["Eiganjo, Seat of the Empire",1,'general',"Channel: 4 damage to an attacking or blocking creature"],
+ ["Maze of Ith",1,'general',"Neutralises one attacking creature each turn"],
+ ["Ancient Tomb",3,'general',"Taps for two colourless mana"],
+ ["Urza's Cave",0,'landfall',"{3}, {T}, sacrifice: search for a land card and put it onto the battlefield tapped"],
+ ["Thespian's Stage",0,'landfall',"{2}, {T}: becomes a copy of target land, so it can copy your best land or a Vesuva-style trick"],
+ ["Glacial Chasm",1,'landfall',"Sacrifice a land when it enters, then it stops attacks and damage while you pay life each upkeep"],
+ ["Vesuva",1,'landfall',"Enters tapped as a copy of any land on the battlefield"],
+ ["Cabal Coffers",1,'swamp',"{2}, {T}: add {B} for each Swamp you control"],
+ ["Nykthos, Shrine to Nyx",1,'devotion',"{2}, {T}: add mana of one colour equal to your devotion to it"],
+ ["Three Tree City",1,'tribal',"{2}, {T}: add mana of one colour equal to the creatures you control of the chosen type"],
+ ["Evendo, Waking Haven",0,'creatures',"Station it, and at 12 charge counters it taps for {G} per creature you control"],
+ ["Uthros, Titanic Godcore",0,'artifacts',"Station it, and at 12 charge counters it taps for {U} per artifact you control"],
+ ["Spymaster's Vault",0,'sacrifice',"{B}, {T}: a creature you control connives for each creature that died this turn"]];
+const THEME_NAME={creatures:'creatures',artifacts:'artifacts',graveyard:'graveyard',tokens:'tokens',sacrifice:'sacrifice',counters:'counters',spells:'spells',voltron:'voltron',draw:'card draw',tribal:'tribal',landfall:'landfall',swamp:'swamp-heavy',devotion:'pip-heavy',general:'any deck'};
+function detectThemes(items,cm,lm){
+  const sp=[...nonland(items),...cm.map(c=>({c,q:3,cat:categorise(c),cmc:c.cmc}))];
+  const front=d=>faces(d.c)[0].type_line||'',txt=d=>(kind(d.c)==='mdfc'?faces(d.c)[0].oracle_text:oracle(d.c))||'';
+  const cnt=f=>sp.filter(f).reduce((a,d)=>a+d.q,0),T={};
+  const set=(k,n,th)=>{if(n>=th)T[k]={n,s:Math.min(2,n/th)}};
+  set('creatures',cnt(d=>/Creature/.test(front(d))),18);
+  set('artifacts',cnt(d=>/Artifact/.test(front(d))||/\bartifacts?\b/i.test(txt(d))),10);
+  set('graveyard',cnt(d=>d.cat==='Recursion'||/graveyard/i.test(txt(d))),6);
+  set('tokens',cnt(d=>d.cat==='Token maker'),5);
+  set('sacrifice',cnt(d=>/sacrifice (?:a|an|another|target|two|x)\b/i.test(txt(d))),5);
+  set('counters',cnt(d=>/\+1\/\+1 counter|proliferate/i.test(txt(d))),5);
+  set('spells',cnt(d=>/Instant|Sorcery/.test(front(d))),18);
+  set('voltron',cnt(d=>/Equipment|Aura/.test(front(d))||/equipped creature|enchanted creature/i.test(txt(d))),5);
+  set('draw',cnt(d=>d.cat==='Card draw'),8);
+  const tc={};
+  for(const d of sp)if(/Creature/.test(front(d)))for(const t of new Set((front(d).split('—')[1]||'').trim().split(/\s+/)))if(t&&t!=='Creature')tc[t]=(tc[t]||0)+d.q;
+  const top=Object.entries(tc).sort((a,b)=>b[1]-a[1])[0];
+  if(top){set('tribal',top[1],8);if(T.tribal)T.tribal.type=top[0]}
+  if(lm&&lm.level)T.landfall={n:Math.round(lm.score),s:1};
+  const st=stats(items,cm),tp=sum(st.pip)||1;
+  const swamps=items.filter(d=>d.k==='land'&&/Swamp/.test(d.c.type_line||'')).reduce((a,d)=>a+d.q,0);
+  // Urborg, Tomb of Yawgmoth turns every land into a Swamp, but only counts once it is in play: needs a way to fetch it (a land tutor that is not limited to basics)
+  const urb=items.some(d=>nk(d.name)==='urborg, tomb of yawgmoth'),
+    anyLand=d=>{const m=/search your library for (?:a|an|up to \w+|any number of) ([^.]*?)\blands? cards?/i.exec((kind(d.c)==='mdfc'?faces(d.c)[0].oracle_text:oracle(d.c))||'');return !!m&&!/basic|Plains|Island|Swamp|Mountain|Forest/i.test(m[1])},
+    urbFetch=urb&&items.some(d=>nk(d.name)!=='urborg, tomb of yawgmoth'&&anyLand(d)),
+    landN=items.filter(d=>d.k==='land').reduce((a,d)=>a+d.q,0),sw=urbFetch?landN:swamps;
+  if(sw>=14)T.swamp={n:sw,s:Math.min(2,sw/14),urborg:urbFetch};
+  const nlq=nonland(items).reduce((a,d)=>a+d.q,0)||1,ncol=[...'WUBRG'].filter(x=>st.pip[x]>0).length,dens=tp/nlq;
+  if(ncol&&ncol<=2&&dens>=1.45)T.devotion={n:+dens.toFixed(1),s:Math.min(2,dens/1.45)};
+  return T;
+}
+// which basic a new utility land should take the place of: the colour with the most surplus, preferring one the land taps for itself
+function swapBasic(items,cm,c){
+  const basics=items.filter(d=>d.k==='land'&&/Basic/.test(d.c.type_line||'')&&d.q>0&&!/Wastes/.test(d.name));
+  if(!basics.length)return null;
+  const st=stats(items,cm),tp=sum(st.pip)||1,ts=sum(st.src)||1,own=srcOf(c);
+  let best=null,bs=-9;
+  for(const d of basics){const x=srcOf(d.c).find(y=>y in st.src),s=(x?st.src[x]/ts-st.pip[x]/tp:0)+(x&&own.includes(x)?1:0);if(s>bs){bs=s;best=d}}
+  return best.name;
+}
+async function utilRows(){
+  const tier=+$('#tier').value,lm=lfOf(CTX.items,CTX.cm,$('#lfmode').value),th=detectThemes(CTX.items,CTX.cm,lm);
+  const have=new Set(CTX.items.map(x=>nk(x.name)));
+  const cand=UTIL.filter(u=>u[1]<=tier&&!have.has(nk(u[0]))&&u[2].split(',').some(t=>t==='general'||t in th));
+  await load(cand.map(u=>u[0]));
+  const rows=[];
+  for(const u of cand){
+    const c=get(u[0]);if(!c||nk(c.name)!==nk(u[0]))continue;
+    if(c.legalities&&c.legalities.commander&&c.legalities.commander!=='legal')continue;
+    if(!(c.color_identity||[]).every(x=>CTX.ci.includes(x)))continue;
+    const m=u[2].split(',').filter(t=>t in th),score=m.length?Math.max(...m.map(t=>th[t].s))+.15*(m.length-1):.35;
+    rows.push({name:c.name,why:u[3],m,score,tier:u[1],c});
+  }
+  rows.sort((a,b)=>b.score-a.score||a.tier-b.tier);
+  return{rows:await affordable(rows,r=>r.name),th,tier};
+}
+// MDFC spell-lands: curated generic picks first (best first), then whatever Scryfall ranks highest in the deck's colours
+const MDFCL=["Malakir Rebirth","Fell the Profane","Sink into Stupor","Agadeem's Awakening","Emeria's Call","Bala Ged Recovery","Turntimber Symbiosis","Shatterskull Smashing","Hagra Mauling","Jwari Disruption","Sea Gate Restoration","Kazandu Mammoth","Sejiri Shelter","Valakut Awakening","Zof Consumption","Spikefield Hazard","Kabira Takedown","Pelakka Predation","Silundi Vision","Ondu Inversion","Khalni Ambush","Makindi Stampede"];
+async function mdfcRows(){
+  const have=new Set(CTX.items.map(x=>nk(x.name))),seen=new Set(),out=[];
+  const ok=c=>c&&kind(c)==='mdfc'&&!have.has(nk(c.name))&&!seen.has(nk(c.name))&&(c.legalities?.commander??'legal')==='legal'&&(c.color_identity||[]).every(x=>CTX.ci.includes(x));
+  await load(MDFCL);
+  for(const n of MDFCL){const c=get(n);if(c&&nk(c.name)===nk(n)&&ok(c)){seen.add(nk(c.name));out.push({c,curated:true})}}
+  const found=await scrySearch(`f:commander is:mdfc t:land id<=${CTX.ci.join('').toLowerCase()||'c'}`);
+  for(const c of found)if(ok(c)){seen.add(nk(c.name));out.push({c,curated:false})}
+  return out;
+}
+const clip=(s,n)=>s.length>n?s.slice(0,n-1).trimEnd()+'…':s;
+async function utilUI(){
+  if(!CTX){status('Add some cards first.');return}
+  status('Checking utility lands…');
+  const{rows,th}=await utilRows(),tier=+$('#tier').value;
+  const top=rows.slice(0,12),names=Object.keys(th).filter(k=>k!=='general');
+  const label=k=>k==='tribal'&&th.tribal.type?`${th.tribal.type} tribal`:THEME_NAME[k];
+  const btn=(r,why)=>{const rm=swapBasic(CTX.items,CTX.cm,r.c);return`<button class="mini" data-act="util" data-add="${esc(r.name)}" data-rm="${esc(rm||'')}">${rm?`Swap for a ${esc(rm)}`:'Add'}</button>`};
+  let html=`<h3 style="margin:18px 0 6px;font:600 16px Georgia,serif">Utility land suggestions</h3>`
+   +`<p>${names.length?`Deck themes found: ${names.map(k=>`${label(k)} (${th[k].n})`).join(', ')}.`:'No strong theme found, so these are general-purpose picks.'} Showing lands ${tier===4?`that each cost no more than ${budgetOf().sym}${budgetOf().amt} at their cheapest printing`:`up to the ${TIERS[tier].name.toLowerCase()} budget set above`}, in your colour identity.</p>`
+   +(top.length?`<div class="tbl"><table><tr><th>Land</th><th>What it does</th><th>Fits</th><th></th></tr>${top.map(r=>`<tr><td>${cl(r.name)}${gcTag(r.name)}</td><td>${esc(r.why)}${r.price!=null?` <span class="note">(${budgetOf().sym}${r.price.toFixed(2)})</span>`:''}</td><td>${r.m.length?r.m.map(label).join(', '):'any deck'}</td><td>${btn(r)}</td></tr>`).join('')}</table></div>`
+     :'<p>No utility lands matched this deck at this budget. Try a higher budget above.</p>');
+  status('Looking for spell-lands…');
+  const md=(await mdfcRows()).slice(0,8);
+  html+=`<h3 style="margin:18px 0 6px;font:600 16px Georgia,serif">Spell-lands (MDFCs)</h3>`
+   +(md.length?`<p>Spells that can also be played as a land. Each counts as a spell in the curve and as half a land, so swapping one in for a basic keeps your land count about right while adding a real card.</p><div class="tbl"><table><tr><th>Card</th><th>Spell side</th><th>Land side</th><th></th></tr>${md.map(({c})=>{const f=faces(c),back=f.find(isL)||f[1];
+      const rm=swapBasic(CTX.items,CTX.cm,c);
+      return`<tr><td>${cl(c.name)} ◐</td><td>${esc(f[0].mana_cost||'')} ${esc(clip((f[0].oracle_text||'').replace(/\n/g,' '),140))}</td><td>${esc(back?.type_line||'Land')}${/enters the battlefield tapped|enters tapped/i.test(back?.oracle_text||'')?', enters tapped':''}</td><td><button class="mini" data-act="util" data-add="${esc(c.name)}" data-rm="${esc(rm||'')}">${rm?`Swap for a ${esc(rm)}`:'Add'}</button></td></tr>`}).join('')}</table></div>`
+     :'<p>No spell-lands found in your colours that are not already in the deck.</p>')
+   +`<p class="note">Each swap replaces one basic with the land, choosing the colour you have the most spare sources of. Colourless lands trim your coloured sources slightly, so check the colour table after adding several. Budget tiers are a rough price guide. Lands are checked against Scryfall, so anything that is not legal in your colours is left out. GC marks a Game Changer, which counts toward your bracket.</p>`;
+  $('#utilout').innerHTML=html;
+  status('Done.');
+}
+// EDHREC's own top lands for this commander, minus anything already in the deck or shown in the utility suggestions
+let EDHOPEN=false,EDHROWS=[];
+async function edhLandsUI(){
+  if(!CTX){status('Add some cards first.');return}
+  if(!CTX.edh){$('#edhout').innerHTML='<p class="warn">EDHREC data is not available for this deck, so there is no top-lands list. Check the commander name and try again.</p>';return}
+  EDHOPEN=true;status('Checking EDHREC lands…');
+  const have=new Set(CTX.items.map(x=>nk(x.name))),shown=new Set((await utilRows()).rows.slice(0,12).map(r=>nk(r.name)));
+  const all=[...CTX.edh.values()].filter(x=>!have.has(nk(x.name))&&!/^(Snow-Covered )?(Plains|Island|Swamp|Mountain|Forest|Wastes)$/.test(x.name));
+  let cand=all.filter(x=>x.lists&&[...x.lists].some(l=>/land/i.test(l)));
+  if(!cand.length)cand=all;
+  cand=cand.sort((a,b)=>(b.p??-1)-(a.p??-1)).slice(0,cand===all?60:45);
+  await load(cand.map(x=>x.name));
+  const rows=[];
+  for(const x of cand){
+    const c=get(x.name);if(!c||nk(c.name)!==nk(x.name)||kind(c)!=='land'||/Basic/.test(c.type_line||''))continue;
+    if((c.legalities?.commander??'legal')!=='legal'||!(c.color_identity||[]).every(y=>CTX.ci.includes(y)))continue;
+    if(shown.has(nk(c.name)))continue;
+    rows.push({name:c.name,p:x.p,c,rm:swapBasic(CTX.items,CTX.cm,c)});
+  }
+  EDHROWS=(await affordable(rows,r=>r.name)).slice(0,12);
+  $('#edhout').innerHTML=`<h3 style="margin:18px 0 6px;font:600 16px Georgia,serif">EDHREC top lands for this commander</h3>`
+   +(EDHROWS.length?`<p>The lands most often played with this commander that are not in your deck and not already in the suggestions above.</p><div class="tbl"><table><tr><th>Land</th><th>In EDHREC decks</th><th>Makes</th><th></th></tr>${EDHROWS.map(r=>`<tr><td>${cl(r.name)}${gcTag(r.name)}</td><td>${pct(r.p)}</td><td>${srcOf(r.c).join('')||'C'}</td><td><button class="mini" data-act="util" data-add="${esc(r.name)}" data-rm="${esc(r.rm||'')}">${r.rm?`Swap for a ${esc(r.rm)}`:'Add'}</button></td></tr>`).join('')}</table></div><p><button class="alt" data-act="edhall">Swap in the top ${Math.min(5,EDHROWS.length)}</button></p>`
+     :'<p>Every land on EDHREC\'s list for this commander is already in your deck or in the suggestions above.</p>')
+   +`<p class="note">Each swap replaces one basic. These are popularity, not power, so check the budget and tapped-land count.</p>`;
+  status('Done.');
+}
+
+// ---------- game changers and brackets ----------
+// Snapshot of Wizards' Game Changers list as of 14 December 2026. Scryfall's own game_changer flag is also read, so newer additions still show up.
+const GC_DATE='14 December 2026';
+const GC={
+ 'Disruption':["Aura Shards","Braids, Cabal Minion","Cyclonic Rift","Drannith Magistrate","Farewell","Fierce Guardianship","Force of Will","Glacial Chasm","Grand Arbiter Augustin IV","Humility","Narset, Parter of Veils","Notion Thief","Opposition Agent","Orcish Bowmasters","Teferi's Protection","Tergrid, God of Fright","The Tabernacle at Pendrell Vale"],
+ 'Tutors':["Crop Rotation","Demonic Consultation","Demonic Tutor","Enlightened Tutor","Entomb","Gamble","Gifts Ungiven","Imperial Seal","Intuition","Mystical Tutor","Natural Order","Survival of the Fittest","Tainted Pact","Vampiric Tutor","Worldly Tutor"],
+ 'Resource advantage':["Bolas's Citadel","Field of the Dead","Griselbrand","Jeska's Will","Mana Drain","Necropotence","Rhystic Study","Seedborn Muse","Smothering Tithe","Sylvan Primordial","The One Ring"],
+ 'Permanent fast mana':["Ancient Tomb","Chrome Mox","Gaea's Cradle","Gemstone Caverns","Grim Monolith","Lion's Eye Diamond","Mana Vault","Mishra's Workshop","Mox Amber","Mox Diamond","Mox Opal","Serra's Sanctum"],
+ 'Combo pieces':["Ad Nauseam","Displacer Kitten","Thassa's Oracle","Underworld Breach"]};
+const GCMAP=new Map();for(const[k,l]of Object.entries(GC))l.forEach(n=>GCMAP.set(nk(n),k));
+const FAST='Permanent fast mana';
+const isGC=n=>{if(!n)return false;if(GCMAP.has(nk(n)))return true;const c=get(n);return !!(c&&c.game_changer)};
+const gcTag=n=>isGC(n)?' <span class="tag" title="Game Changer">GC</span>':'';
+const MLD=["Armageddon","Ravages of War","Catastrophe","Jokulhaups","Decree of Annihilation","Obliterate","Devastation","Apocalypse","Ruination","Impending Disaster","Sunder","Wildfire","Boom // Bust","Death Cloud","Cataclysm","Tectonic Break","Global Ruin","Balancing Act","Wake of Destruction"].map(nk);
+const BRK_NAME={1:'Exhibition',2:'Battlecruiser',3:'Clash',4:'High-Power',5:'Unlimited'};
+function bracketInfo(items,cm,combos){
+  const all=[...cm.map(c=>({c,name:c.name,q:1,cmdr:true})),...items.map(d=>({...d,cmdr:false}))];
+  const txt=d=>(kind(d.c)==='mdfc'?faces(d.c)[0].oracle_text:oracle(d.c))||'';
+  const gcs=all.filter(d=>GCMAP.has(nk(d.name))||d.c.game_changer).map(d=>({name:d.name,q:d.q,cmdr:d.cmdr,cat:GCMAP.get(nk(d.name))||'Flagged by Scryfall'}));
+  const n=f=>all.filter(f).reduce((a,d)=>a+d.q,0);
+  const gc=gcs.reduce((a,g)=>a+g.q,0),fast=gcs.filter(g=>g.cat===FAST).reduce((a,g)=>a+g.q,0);
+  const mld=all.filter(d=>MLD.includes(nk(d.name))||/destroy all lands|sacrifices? (?:all|x|two|three|four|five) lands/i.test(txt(d)));
+  const ext=n(d=>d.cmdr?false:/\bextra turns?\b/i.test(txt(d))&&!/^(Land)/.test(faces(d.c)[0].type_line||'')),tut=n(d=>!d.cmdr&&categorise(d.c)==='Tutor');
+  const two=combos?combos.list.filter(x=>x.size===2).length:null;
+  let b=1;const why=[];
+  const up=(v,t)=>{if(v>b)b=v;why.push(t)};
+  if(mld.length)up(5,`Mass land denial (${mld.map(d=>d.name).join(', ')}) is only expected at Bracket 5.`);
+  if(gc>6)up(5,`${gc} Game Changers is over the Bracket 4 limit of 6.`);
+  if(fast>3)up(5,`${fast} permanent fast mana Game Changers is over the Bracket 4 limit of 3.`);
+  if(ext>=3)up(4,`${ext} extra-turn cards points to chaining extra turns, which Brackets 1 to 3 do not expect.`);
+  if(two)up(4,`${two} two-card combo${two>1?'s':''} found. Brackets 1 to 3 do not expect them.`);
+  if(fast>=1)up(4,`${fast} permanent fast mana Game Changer${fast>1?'s':''}. Bracket 3 allows none.`);
+  if(gc>=4)up(4,`${gc} Game Changers is over the Bracket 3 limit of 3.`);
+  if(gc>=1)up(3,`${gc} Game Changer${gc>1?'s':''} puts the deck at Bracket 3 or higher.`);
+  if(ext===2)up(3,'Two extra-turn cards is borderline. Bracket 3 does not expect multiple extra turns.');
+  if(!why.length)why.push('No Game Changers, mass land denial or extra-turn chains found, so the lists put it at Bracket 1 or 2. Which of the two depends on how powerful and focused it plays.');
+  let fix='';
+  if(b===4&&!mld.length&&!two&&ext<3){const need=fast+Math.max(0,gc-fast-3);fix=`To be Bracket 3, cut ${need} Game Changer${need===1?'':'s'}${fast?`, including all ${fast} fast mana`:''}.`}
+  return{gc,gcs,fast,mld,ext,tut,two,b,why,fix};
+}
+let BRK=null,COMBOS=null;
+const deckSig=(items,cm)=>JSON.stringify([cm.map(c=>c.name),items.map(d=>[d.name,d.q]).sort()]);
+async function spellbook(items,cm){
+  const body={commanders:cm.map(c=>({card:c.name,quantity:1})),main:items.map(d=>({card:d.name,quantity:d.q}))};
+  const r=await fetch('https://backend.commanderspellbook.com/find-my-combos',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('Commander Spellbook returned '+r.status);
+  const j=await r.json(),res=j.results??j,inc=Array.isArray(res.included)?res.included:Array.isArray(res)?res:null;
+  if(!inc)throw new Error('unexpected response format');
+  const list=inc.map(c=>{
+    const uses=c.uses||c.cards||[],names=uses.map(u=>u.card?.name||u.name||'').filter(Boolean);
+    return{id:c.id,size:uses.length||names.length||null,names,makes:(c.produces||[]).map(p=>p.feature?.name||p.name||'').filter(Boolean).slice(0,3)};
+  });
+  return{list};
+}
+async function brkRender(my,items,cm){
+  BRK={items,cm};
+  const sig=deckSig(items,cm),cb=COMBOS&&COMBOS.sig===sig?COMBOS:null;
+  const I=bracketInfo(items,cm,cb),by={};
+  I.gcs.forEach(g=>(by[g.cat]??=[]).push(g));
+  const lim=(v,a,b)=>`${v} <span class="note">(Bracket 3: ${a}, Bracket 4: ${b})</span>`;
+  const combosHtml=cb?(cb.list.length?`<p>${cb.list.length} combo${cb.list.length>1?'s':''} found on Commander Spellbook: ${cb.list.slice(0,10).map(x=>`<a href="https://commanderspellbook.com/combo/${esc(x.id)}" target="_blank" rel="noopener">${esc(x.names.join(' + ')||'combo '+x.id)}</a>${x.size?` (${x.size} cards)`:''}${x.makes.length?`, ${esc(x.makes.join(', '))}`:''}`).join('; ')}${cb.list.length>10?'; and more':''}.</p>`:'<p>No complete combos found on Commander Spellbook.</p>')
+    :cb===null&&COMBOS&&COMBOS.err&&COMBOS.sig===sig?`<p class="warn">Could not check combos (${esc(COMBOS.err)}). The estimate above uses cards only.</p>`:'<p class="note">Combos have not been checked yet, so the estimate uses cards only.</p>';
+  $('#brkout').innerHTML=`<p><span class="big">Bracket ${I.b===1?'1 to 2':I.b}${I.b>1?` (${BRK_NAME[I.b]})`:' (Exhibition or Battlecruiser)'}</span> estimated${cb?' from cards and combos':' from cards'}.</p>`
+   +`<ul>${I.why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${I.fix?`<p>${esc(I.fix)}</p>`:''}`
+   +`<div class="tbl"><table><tr><th>Check</th><th>This deck</th></tr>`
+   +`<tr><td>Game Changers</td><td>${lim(I.gc,'up to 3','up to 6')}</td></tr>`
+   +`<tr><td>Permanent fast mana Game Changers</td><td>${lim(I.fast,'none','up to 3')}</td></tr>`
+   +`<tr><td>Mass land denial</td><td>${I.mld.length?esc(I.mld.map(d=>d.name).join(', ')):'none found'} <span class="note">(Bracket 5 only)</span></td></tr>`
+   +`<tr><td>Extra-turn cards</td><td>${I.ext} <span class="note">(chains not expected below Bracket 4)</span></td></tr>`
+   +`<tr><td>Tutors</td><td>${I.tut} <span class="note">(not a rule, but many tutors push a deck up in practice)</span></td></tr>`
+   +`<tr><td>Two-card combos</td><td>${I.two===null?'not checked':I.two} <span class="note">(not expected below Bracket 4)</span></td></tr></table></div>`
+   +`<h3 style="margin:16px 0 6px;font:600 16px Georgia,serif">Game Changer tracker</h3>`
+   +(I.gcs.length?`<div class="tbl"><table><tr><th>Category</th><th>Cards in this deck</th></tr>${Object.keys({...GC,'Flagged by Scryfall':1}).filter(k=>by[k]).map(k=>`<tr><td>${esc(k)} (${by[k].reduce((a,g)=>a+g.q,0)})</td><td>${by[k].map(g=>`${cl(g.name)}${g.cmdr?' <span class="note">(commander)</span>':`<button class="x" data-act="cut" data-cut="${esc(g.name)}" data-k="${g.q}" title="Cut this card" aria-label="Cut ${esc(g.name)}">×</button>`}`).join(' · ')}</td></tr>`).join('')}</table></div>`:'<p>No Game Changers in this deck.</p>')
+   +`<p><button class="alt" data-act="combos">Check combos on Commander Spellbook</button></p>${combosHtml}`
+   +`<p class="note">Game Changers list as of ${GC_DATE}, plus anything Scryfall flags as a Game Changer. Brackets are conversation tools, not hard rules, and Wizards treats these limits as expectations. Sol Ring is not a Game Changer. The combo check sends your card list to Commander Spellbook, and the estimate cannot see how the deck is played.</p>`;
+}
+
+
+// ---------- EDHREC ----------
+const EDH=new Map();
+const slug=n=>n.toLowerCase().split(' // ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[',]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const pOf=c=>{const n=c.inclusion??c.num_decks,t=c.potential_decks;if(Number.isFinite(n)&&t>0)return n/t;const m=/(\d+(?:\.\d+)?)\s*%/.exec(c.label||'');return m?m[1]/100:null};
+async function getEdh(names){
+  const s=names.map(slug).sort().join('-');if(EDH.has(s))return EDH.get(s);
+  const r=await fetch(`https://json.edhrec.com/pages/commanders/${s}.json`);
+  if(!r.ok)throw new Error('EDHREC '+r.status);
+  const lists=(await r.json()).container?.json_dict?.cardlists;if(!lists)throw new Error('unexpected EDHREC format');
+  const m=new Map();
+  for(const l of lists)for(const c of l.cardviews||[]){const p=pOf(c),k=nk(c.name);let o=m.get(k);if(!o){o={name:c.name,p,syn:c.synergy||0,lists:new Set()};m.set(k,o)}else if((p??-1)>(o.p??-1)){o.p=p;o.syn=c.synergy||0}o.lists.add(l.tag||l.header||'')}
+  EDH.set(s,m);return m;
+}
+
+// ---------- analysis ----------
+let RUN=0;
+async function analyse(){
+  const my=++RUN,d=D();
+  if(!d||(!d.cmdr&&!Object.keys(d.cards).length)){EMPTY=true;applyTab();renderList();status(d?'Add a commander and some cards to begin.':'');return}
+  try{await run(my,d)}catch(e){status('Something went wrong: '+e.message+'. Check your connection and try again.')}
+}
+async function run(my,d){
+  status('Looking up cards on Scryfall…');
+  await load([d.cmdr,d.partner,...Object.keys(d.cards)]);if(my!==RUN)return;
+  const cm=[d.cmdr,d.partner].filter(Boolean).map(get).filter(Boolean);
+  const ci=[...new Set(cm.flatMap(c=>c.color_identity))],cmKeys=new Set(cm.map(c=>nk(c.name)));
+  const nc={};
+  for(const[n,q]of Object.entries(d.cards)){const c=get(n);if(c&&cmKeys.has(nk(c.name)))continue;const k=c?c.name:n;nc[k]=(nc[k]||0)+q}
+  if(JSON.stringify(nc)!==JSON.stringify(d.cards)){d.cards=nc;save()}
+  autoTag(d);renderList();
+  let edh=null,edhErr='';
+  if(d.cmdr){status('Fetching EDHREC data…');try{edh=await getEdh(cm.length?cm.map(c=>c.name):[d.cmdr])}catch(e){edhErr=e.message}}
+  if(my!==RUN)return;
+  const items=[],missing=[];
+  for(const[n,q]of Object.entries(d.cards)){const c=get(n);if(!c){missing.push(n);continue}items.push({name:c.name,q,c,k:kind(c),cat:categorise(c),cmc:c.cmc,p:edh?(edh.get(nk(c.name))?.p??0):null})}
+  const total=items.reduce((a,x)=>a+x.q,0),target=cm.length?100-cm.length:99;
+  const LFx=lfOf(items,cm,$('#lfmode').value);LFBONUS=LFx.level===2?3:LFx.level===1?1:0;
+  const nl=nonland(items),L=landEq(items),Lr=Math.round(L),avg=avgOf(items),cheap=cheapOf(items),R=Math.round(rec(items));
+  const inDeck=new Set(items.map(x=>nk(x.name)));
+  EMPTY=!total;applyTab();if(!total){status('Add some cards to begin.');return}
+
+  // lands-matter detection and mana base builder context
+  const landQty=items.filter(x=>x.k==='land').reduce((a,x)=>a+x.q,0),spellQty=total-landQty;
+  const mdfcHalf=Math.round(items.filter(x=>x.k==='mdfc').reduce((a,x)=>a+x.q,0)*.5),pipsAll=stats(items,cm).pip;
+  CTX={items,cm,ci:ci.length?ci:[...'WUBRG'].filter(x=>pipsAll[x]>0),avg,spellQty,target,edh,landNames:items.filter(x=>x.k==='land').map(x=>x.name),defaultN:Math.max(20,R-mdfcHalf)};
+  const keepN=Math.min(60,Math.max(20,target-spellQty)),mode=$('#lfmode').value;
+  $('#mbN').value=CTX.defaultN;$('#mbout').innerHTML='';$('#utilout').innerHTML='';$('#edhout').innerHTML='';EDHOPEN=false;
+  $('#mbhint').innerHTML=`Guide for this deck: ${CTX.defaultN} lands${LFBONUS?`, including +${LFBONUS} for the lands-matter plan`:''}. To stay at ${target} cards you would run ${keepN}. <button class="mini alt" data-act="setn" data-n="${keepN}">Use ${keepN}</button>`;
+  const lfNames=LFx.cards.slice(0,6).map(cl).join(', ');
+  $('#lfpanel').innerHTML=mode==='no'?'<p class="note">Treated as a normal deck, as you set below.</p>':LFx.level?`<p><b>${mode==='yes'?'Treated as a landfall deck, as you set below.':LFx.level===2?'Lands-matter deck detected.':'A few lands-matter cards found.'}</b> ${LFx.cards.length?`${LFx.cards.length} card${LFx.cards.length===1?'':'s'} care about lands, such as ${lfNames}. `:''}The builder adds ${LFBONUS} to the land count${LFx.fetchy?', favours fetch lands, bounce lands and basic-fetch effects (each is another land drop and landfall trigger)':''} and relaxes the tapped-land limit.</p>`:'<p class="note">No landfall or lands-matter theme found, so the builder uses the standard land count and keeps tapped lands low. Change the setting below if that looks wrong.</p>';
+
+  brkRender(my,items,cm).catch(e=>{$('#brkout').innerHTML='<p class="warn">Could not work out the bracket: '+esc(e.message)+'</p>'});
+  // curve
+  const b=Array(8).fill(0);nl.forEach(x=>b[Math.min(7,Math.floor(x.cmc))]+=x.q);const mx=Math.max(...b,1);
+  $('#curve').innerHTML=b.map(v=>`<div>${v}<i style="height:${v/mx*130}px"></i></div>`).join('');
+  $('#axis').innerHTML=b.map((_,i)=>`<span>${i===7?'7+':i}</span>`).join('');
+  const mdfc=items.filter(x=>x.k==='mdfc').reduce((a,x)=>a+x.q,0);
+  $('#stats').innerHTML=`<div><b>${avg.toFixed(2)}</b><span>average mana value (no lands)</span></div><div><b>${total}</b><span>cards besides the commander${total!==target?` (expected ${target})`:''}</span></div><div><b>${nl.filter(x=>x.cmc>=5).reduce((a,x)=>a+x.q,0)}</b><span>cards at 5 or more</span></div><div><b>${nl.filter(x=>x.cmc<=2).reduce((a,x)=>a+x.q,0)}</b><span>cards at 2 or less</span></div>`
+   +(mdfc?`<div style="flex-basis:100%"><span>${mdfc} spell-land MDFC${mdfc>1?'s':''} counted as spells in the curve and as half a land each.</span></div>`:'')
+   +(missing.length?`<div style="flex-basis:100%"><span class="warn">Not found on Scryfall, check the spelling: ${esc(missing.join(', '))}</span></div>`:'');
+
+  // lands and colours
+  const diff=Lr-R,st0=stats(items,cm);
+  $('#landrec').innerHTML=`<p><span class="big">${R} lands</span> suggested for this curve${LFBONUS?` (including +${LFBONUS} for the lands-matter plan)`:''}, you have <span class="big">${+L.toFixed(1)}</span>. ${Math.abs(diff)<=1?'That is about right.':diff>0?`That is ${diff} above the guide, so you could trade lands for cheap ramp or draw.`:`That is ${-diff} below the guide, so consider more lands or cheap mana rocks.`}</p><p class="note">Guide: 31.42 + 3.13 × average mana value − 0.28 × cheap (2 or less) ramp and draw spells (${cheap} here). A Karsten-style rule of thumb, so adjust for your plan.</p>`;
+  $('#turns').innerHTML=`<tr><th>By</th><th>Cards seen</th><th>Odds of making every land drop</th></tr>`+[1,2,3,4,5,6].map(t=>`<tr><td>Turn ${t}</td><td>${7+t}</td><td>${pct(geq(total,Lr,7+t,t))}</td></tr>`).join('')+`<tr><td>Opening 7</td><td>7</td><td>${pct(geq(total,Lr,7,2)-geq(total,Lr,7,5))} to hold 2 to 4 lands</td></tr>`;
+  $('#colour').innerHTML=colourTable(st0,ci);
+  $('#hK').value=Lr;$('#hN').value=total;calc();
+
+  // roles
+  const groups={};items.forEach(x=>(groups[x.cat]??=[]).push(x));
+  $('#cats').innerHTML=Object.entries(groups).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>`<div class="cat"><h3>${esc(k)} <em>${v.reduce((a,x)=>a+x.q,0)}</em></h3><p>${v.sort((a,b)=>a.cmc-b.cmc).map(x=>`<span>${cl(x.name)}${x.q>1?' ×'+x.q:''}${k==='Land'?'':` (${x.cmc})`}${x.k==='mdfc'?' ◐':''}<button class="x" data-act="cut" data-cut="${esc(x.name)}" data-k="1" title="Remove one copy" aria-label="Remove ${esc(x.name)}">×</button></span>`).join('')}</p></div>`).join('');
+
+  // cut planner
+  const over=total-target;
+  if(over>0){
+    const P=planCuts(items,over,cm),a=P.after;PLAN=P.list;
+    $('#planbody').innerHTML=`<p>You have <b>${total}</b> cards besides your commander and the deck takes <b>${target}</b>. These ${over} cuts keep your core ramp, draw and removal, drop the least-played and most expensive cards first, and trim lands only as far as the lower curve allows. Untick any you want to keep.</p><div class="bar"><button class="alt mini" data-act="selall" data-box="plan">Select all or none</button><button data-act="cutsel" data-box="plan">Cut selected (<span data-count="plan">0</span>)</button></div><div class="tbl"><table><tr><th>Cut</th><th>Why</th></tr>${P.list.map(c=>`<tr><td><label class="chk"><input type="checkbox" data-sel="plan" data-cut="${esc(c.name)}" data-k="${c.n}" checked><span>${cl(c.name)}${c.n>1?' ×'+c.n:''}</span></label></td><td>${esc(c.why)}</td></tr>`).join('')}</table></div><p>If you apply all ${over}: average mana value ${avgOf(a).toFixed(2)}, ${Math.round(landEq(a))} lands (guide ${Math.round(rec(a))}).</p>${colourTable(stats(a,cm),ci)}`;
+    updCount('plan');
+    $('#plan').hidden=false;
+  }else $('#plan').hidden=true;
+  renderRevert();
+
+  // swaps and additions (EDHREC)
+  let adds=[];
+  if(edh){
+    const cand=[...edh.values()].filter(x=>!inDeck.has(nk(x.name))&&!cmKeys.has(nk(x.name))&&!/^(Plains|Island|Swamp|Mountain|Forest)$/.test(x.name)).sort((a,b)=>(b.p??-1)-(a.p??-1)).slice(0,45);
+    status('Checking suggested cards…');await load(cand.map(x=>x.name));if(my!==RUN)return;
+    adds=cand.map(x=>{const c=get(x.name);return c&&kind(c)!=='land'?{name:c.name,cmc:c.cmc,cat:categorise(c),p:x.p,syn:x.syn}:null}).filter(Boolean);
+    const cuts=cutPool(items).map(x=>({...x,p:x.p??0})).filter(x=>x.p<0.15).sort((a,b)=>(b.cmc>=5)-(a.cmc>=5)||b.cmc-a.cmc||a.p-b.p).slice(0,14),used=new Set();
+    $('#swaps').innerHTML=(cuts.length?`<p>These are the nonland cards least played with this commander, most expensive first. Tick the ones you want, then cut them or swap them for the suggested card.</p><div class="bar"><button class="alt mini" data-act="selall" data-box="swaps">Select all or none</button><button data-act="cutsel" data-box="swaps">Cut selected (<span data-count="swaps">0</span>)</button><button class="alt" data-act="swapsel" data-box="swaps">Swap selected</button></div><div class="tbl"><table><tr><th>Cut</th><th>Mana value</th><th>In EDHREC decks</th><th>Consider instead</th></tr>${cuts.map(x=>{
+      const a=adds.find(y=>!used.has(y.name)&&y.cat===x.cat&&y.cmc<x.cmc)||adds.find(y=>!used.has(y.name)&&y.cmc<x.cmc&&y.cmc<=3);if(a)used.add(a.name);
+      return`<tr><td><label class="chk"><input type="checkbox" data-sel="swaps" data-cut="${esc(x.name)}" data-k="1" data-add="${esc(a?a.name:'')}"><span>${cl(x.name)}</span></label></td><td>${x.cmc}</td><td>${pct(x.p)}</td><td>${a?`${cl(a.name)} (${a.cmc}, ${esc(a.cat)}, ${pct(a.p)})`:'<span class="note">no cheaper match found</span>'}</td></tr>`}).join('')}</table></div><p class="note">Replacements prefer the same role at a lower mana value. Swap selected only changes cards that have a suggestion. Spell-lands (MDFCs) are never suggested as cuts because they count as lands first.</p>`:'<p>Every nonland card is common in EDHREC lists for this commander.</p>');
+    updCount('swaps');
+    $('#adds').innerHTML=`<div class="tbl"><table><tr><th>Card</th><th>Role</th><th>Mana value</th><th>In EDHREC decks</th><th>Synergy</th><th></th></tr>${adds.slice(0,25).map(x=>`<tr><td>${cl(x.name)}</td><td>${esc(x.cat)}</td><td>${x.cmc}</td><td>${pct(x.p)}</td><td>${(x.syn*100).toFixed(0)}%</td><td><button class="mini" data-act="add" data-add="${esc(x.name)}">Add</button></td></tr>`).join('')}</table></div>`;
+  }else $('#swaps').innerHTML=$('#adds').innerHTML=`<p class="warn">${d.cmdr?`EDHREC data was not available (${esc(edhErr)}), so swaps and additions are skipped. The gap suggestions below still use Scryfall.`:'Enter a commander to get EDHREC suggestions.'}</p>`;
+
+  // gaps (Scryfall)
+  status('Looking for gap-fillers…');
+  const id='id<='+(ci.join('').toLowerCase()||'c'),count=k=>(groups[k]||[]).reduce((a,x)=>a+x.q,0);
+  const G=[['Ramp',10,'(o:"{T}: Add" or (o:"search your library" o:"basic land")) -t:land cmc<=2'],['Card draw',10,'(o:"draw a card" or o:"draw two") -t:land cmc<=3'],['Removal',7,'(o:"destroy target" or o:"exile target") -t:land cmc<=3'],['Board wipe',2,'(o:"destroy all" or o:"each creature") (t:sorcery or t:artifact)']];
+  let html='';
+  for(const[k,t,q]of G){
+    const have=count(k);if(have>=t){html+=`<p>${k}: ${have} (target ${t}+). Fine.</p>`;continue}
+    const res=(await scrySearch(`f:commander ${id} ${q}`)).filter(c=>!inDeck.has(nk(c.name))).slice(0,6);await sleep(110);if(my!==RUN)return;
+    html+=`<p><b>${k}: ${have}, target ${t}+.</b> Popular in your colours: ${res.map(c=>`${cl(c.name)} (${c.cmc}) <button class="mini" data-act="add" data-add="${esc(c.name)}">Add</button>`).join(' · ')||'none found'}</p>`;
+  }
+  $('#gaps').innerHTML=html+'<p class="note">Targets are common community benchmarks, not rules.</p>';
+  status('Done.');
+}
+
+// ---------- card viewer ----------
+async function showCard(n){
+  const c=get(n)||await named(n,'exact')||await named(n);
+  if(!c){status('Could not load that card.');return}
+  const d=D(),has=d&&keyOf(d.cards,c.name),dlg=$('#dlg');
+  const imgs=[...new Set(faces(c).map(f=>(f.image_uris||c.image_uris)?.normal).filter(Boolean))];
+  const pick=has&&S.cats.length?catSelect(d,c.name).replace('<select ','<select id="dlgCat" '):'';
+  dlg.innerHTML=`<div class="dl2"><div class="imgs${imgs.length>1?' two':''}">${imgs.map(u=>`<img src="${esc(u)}" alt="${esc(c.name)}">`).join('')}</div>
+<div class="ctl">${pick}<button data-act="${has?'cut':'add'}" data-${has?'cut':'add'}="${esc(c.name)}" data-k="1">${has?'Remove one':'Add to deck'}</button>${has&&/Basic/.test(c.type_line||'')?`<button class="alt" data-act="add" data-add="${esc(c.name)}">Add another</button>`:''}<button class="alt" data-close>Close</button></div>
+<details${imgs.length?'':' open'}><summary>${esc(c.name)}: card text</summary><p>${esc(c.type_line||'')} ${esc(c.mana_cost||'')}</p><p style="white-space:pre-line">${esc(oracle(c))}</p><p><a href="${esc(c.scryfall_uri||'#')}" target="_blank" rel="noopener">View on Scryfall</a></p>${has&&!S.cats.length?'<p class="note">Make categories on the front page to group cards here.</p>':''}</details></div>`;
+  dlg.showModal();
+}
+
+// ---------- navigation, home and decklist ----------
+const TABS=['list','overview','mana','cuts','bracket','suggest','odds'];
+let TAB='list',EMPTY=true,AN=null;
+const imgOf=(c,size='normal')=>c&&((c.image_uris||faces(c)[0].image_uris||{})[size]||'');
+function applyTab(){
+  $('#p-list').hidden=TAB!=='list';
+  $('#out').hidden=TAB==='list'||EMPTY;
+  $('#emptyNote').hidden=!(TAB!=='list'&&EMPTY);
+  document.querySelectorAll('#out .panel').forEach(p=>p.hidden=p.id!=='p-'+TAB);
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===TAB)));
+}
+function route(){
+  const p=location.hash.replace(/^#\/?/,'').split('/');
+  if(p[0]==='deck'&&S.decks.some(d=>d.id===p[1])){
+    const id=p[1];TAB=TABS.includes(p[2])?p[2]:'list';
+    $('#home').hidden=true;$('#deckv').hidden=false;
+    const fresh=S.cur!==id||AN!==id;S.cur=id;save();renderBar();
+    $('#grp').value=S.ui.grp;$('#vw').value=S.ui.vw;$('#sz').value=S.ui.sz||'150px';$('#auto').checked=S.ui.auto!==false;
+    autoTag(S.decks.find(x=>x.id===id));applyTab();renderList();
+    if(fresh){AN=id;EMPTY=true;applyTab();analyse()}
+    window.scrollTo(0,0);
+  }else{
+    $('#deckv').hidden=true;$('#home').hidden=false;renderHome();renderCats();
+  }
+}
+const goTab=t=>{location.hash=`#/deck/${S.cur}/${t}`};
+function setTag(d,name,id){
+  d.tags=d.tags||{};d.noauto=d.noauto||{};const k=nk(name);
+  if(id){d.tags[k]=id;delete d.noauto[k]}else{delete d.tags[k];d.noauto[k]=1}
+}
+// puts cards that have no category into the best matching one; cards the user took out of a category stay out
+function autoTag(d,force){
+  if(!d||(S.ui.auto===false&&!force)||!S.cats.length)return 0;
+  d.tags=d.tags||{};d.noauto=d.noauto||{};let n=0;
+  for(const name of Object.keys(d.cards)){
+    const c=get(name);if(!c)continue;const k=nk(name);
+    if(d.tags[k]&&S.cats.some(x=>x.id===d.tags[k]))continue;
+    if(d.noauto[k]&&!force)continue;
+    const best=bestCat(c,S.cats);if(best){d.tags[k]=best.id;delete d.noauto[k];n++}
+  }
+  if(n)save();return n;
+}
+
+// ---- home ----
+async function renderHome(){
+  const g=$('#deckgrid'),n=d=>Object.values(d.cards).reduce((a,b)=>a+b,0)+[d.cmdr,d.partner].filter(Boolean).length;
+  const draw=()=>{g.innerHTML=S.decks.length?S.decks.map(d=>{const c=d.cmdr&&get(d.cmdr),art=imgOf(c,'art_crop'),ci=c?c.color_identity||[]:[];
+    return`<a class="dk" href="#/deck/${esc(d.id)}"><span class="art"${art?` style="background-image:url('${art}')"`:''}></span><span class="meta"><b>${esc(d.name)}</b><span>${esc(d.cmdr||'No commander yet')}</span><span>${ci.map(x=>`<i class="pip ${x}" title="${NAME[x]}">${x}</i>`).join('')}${n(d)} cards</span></span></a>`}).join(''):'<p class="note">No decks yet. Start one below.</p>'};
+  draw();
+  const need=S.decks.map(d=>d.cmdr).filter(x=>x&&!CACHE.has(nk(x)));
+  if(need.length){try{await load(need);if(!$('#home').hidden)draw()}catch(e){}}
+}
+const useCount=id=>S.decks.reduce((a,d)=>a+Object.values(d.tags||{}).filter(x=>x===id).length,0);
+function renderCats(){
+  $('#catlist').innerHTML=S.cats.length?S.cats.map(c=>`<li><span>${esc(c.name)}</span><span class="note">${c.std?'standard, by card role':'your own, by name and text'} · ${useCount(c.id)} card${useCount(c.id)===1?'':'s'} across your decks</span><button class="mini alt" data-act="catren" data-id="${c.id}">Rename</button><button class="mini alt" data-act="catdel" data-id="${c.id}">Delete</button></li>`).join(''):'<li class="note">No categories yet.</li>';
+}
+function addCat(){
+  const v=$('#catn').value.trim();if(!v)return;
+  if(S.cats.some(c=>c.name.toLowerCase()===v.toLowerCase())){status('You already have a category called '+v+'.');return}
+  S.cats.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:v});save();$('#catn').value='';renderCats();
+}
+async function createDeck(){
+  const{cards,cmdrs}=parseList($('#nList').value);let cm=$('#nCmdr').value.trim(),pt=$('#nPartner').value.trim(),guess=false;
+  if(!cm&&cmdrs.length){cm=cmdrs[0];pt=pt||cmdrs[1]||''}
+  if(!cm&&Object.keys(cards).length){cm=Object.keys(cards)[0];delete cards[cm];guess=true}
+  if(!cm){status('Enter a commander or paste a list first.');return}
+  status('Finding commander…');
+  const c=await named(cm),p=pt?await named(pt):null;
+  const d=newDeck($('#nName').value.trim()||(c&&c.name)||cm);
+  d.cmdr=c?c.name:cm;d.partner=p?p.name:pt;d.cards=cards;d.guess=guess;save();
+  ['#nName','#nCmdr','#nPartner','#nList'].forEach(s=>$(s).value='');
+  status(c?'':`Could not find "${cm}" on Scryfall, so check the commander spelling.`);
+  location.hash='#/deck/'+d.id;
+}
+
+// ---- decklist ----
+const TYPE_ORDER=['Creature','Planeswalker','Battle','Instant','Sorcery','Artifact','Enchantment','Land','Other'];
+const TYPE_LABEL={Creature:'Creatures',Planeswalker:'Planeswalkers',Battle:'Battles',Instant:'Instants',Sorcery:'Sorceries',Artifact:'Artifacts',Enchantment:'Enchantments',Land:'Lands',Other:'Other'};
+function typeOf(c){
+  const t=faces(c)[0].type_line||c.type_line||'';if(/\bLand\b/.test(t))return'Land';
+  for(const x of['Creature','Planeswalker','Battle','Instant','Sorcery','Artifact','Enchantment'])if(t.includes(x))return x;
+  return'Other';
+}
+function listGroups(d,items,cm,mode){
+  const groups=[];
+  if(cm.length)groups.push({title:'Commander',fixed:true,id:'',items:cm.map(c=>({name:c.name,q:1,c,cmc:c.cmc||0,cmdr:true}))});
+  const sorted=[...items].sort((a,b)=>(a.k==='land')-(b.k==='land')||a.cmc-b.cmc||a.name.localeCompare(b.name));
+  let rest=sorted;
+  if(mode==='cat'){
+    const cg=[];for(const cat of S.cats){const m=rest.filter(x=>d.tags[nk(x.name)]===cat.id);cg.push({title:cat.name,items:m,id:cat.id,cat:true,hide:!!cat.std&&!m.length});rest=rest.filter(x=>!m.includes(x))}
+    groups.push(...cg.filter(g=>g.items.length),...cg.filter(g=>!g.items.length))
+  }
+  if(mode==='role'){
+    const by={};rest.forEach(x=>(by[x.role]??=[]).push(x));
+    Object.entries(by).sort((a,b)=>b[1].length-a[1].length).forEach(([k,v])=>groups.push({title:k,items:v,id:''}));
+  }else{
+    for(const t of TYPE_ORDER){const m=rest.filter(x=>(x.c?typeOf(x.c):'Other')===t);if(m.length)groups.push({title:TYPE_LABEL[t],items:m,id:''})}
+  }
+  return groups;
+}
+function badges(x){
+  const mk=x.c&&kind(x.c)==='mdfc',gc=x.c&&!x.cmdr&&(GCMAP.has(nk(x.name))||x.c.game_changer);
+  return(x.q>1||mk||gc)?`<span class="bd">${x.q>1?`<b>×${x.q}</b>`:''}${mk?'<i title="Spell with a land side">◐</i>':''}${gc?'<i title="Game Changer">GC</i>':''}</span>`:'';
+}
+function stripHtml(x){
+  const src=imgOf(x.c);
+  return`<div class="sc" role="button" tabindex="0" data-card="${esc(x.name)}"${x.cmdr?' data-cmdr="1"':''} title="${esc(x.name)}${x.q>1?' ×'+x.q:''}">${src?`<img src="${esc(src)}" alt="${esc(x.name)}" draggable="false" loading="lazy" decoding="async">`:`<span class="nm">${esc(x.name)} ${esc(x.c?x.c.mana_cost||faces(x.c)[0].mana_cost||'':'')}</span>`}${badges(x)}</div>`;
+}
+function tileHtml(x){
+  const src=imgOf(x.c);
+  return`<div class="tile" role="button" tabindex="0" data-card="${esc(x.name)}"${x.cmdr?' data-cmdr="1"':''} title="${esc(x.name)}${x.q>1?' ×'+x.q:''}">${src?`<img loading="lazy" decoding="async" draggable="false" src="${esc(src)}" alt="${esc(x.name)}">`:`<span class="nm">${esc(x.name)}</span>`}${badges(x)}</div>`;
+}
+function catSelect(d,name){
+  if(!S.cats.length)return'';
+  const cur=d.tags[nk(name)]||'';
+  return`<select data-tagfor="${esc(name)}" aria-label="Category for ${esc(name)}"><option value="">No category</option>${S.cats.map(c=>`<option value="${c.id}"${c.id===cur?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
+}
+function renderList(){
+  const d=D(),box=$('#listout');if(!d){box.innerHTML='';return}
+  d.tags=d.tags||{};
+  const cm=[d.cmdr,d.partner].filter(Boolean).map(get).filter(Boolean),items=[];
+  for(const[n,q]of Object.entries(d.cards)){const c=get(n);items.push({name:c?c.name:n,q,c,cmc:c?c.cmc||0:0,k:c?kind(c):'spell',role:c?categorise(c):'Other'})}
+  const total=items.reduce((a,x)=>a+x.q,0);
+  if(!total&&!cm.length){box.innerHTML='<p class="note">Nothing here yet. Add cards above, or import a list.</p>';return}
+  const mode=S.ui.grp,vw=S.ui.vw,groups=listGroups(d,items,cm,mode),text=vw==='list';
+  const hint=text?'':mode!=='cat'?'Switch "Group by" to My categories first to drag cards between categories.':S.cats.length?'Press and hold a card, then drag it into a category. Drag it onto a type column to take it out of a category.':'Make categories on the front page, then drag cards into them here.';
+  box.innerHTML=`<p class="note">${total} card${total===1?'':'s'} besides the commander${total!==(cm.length>1?98:99)&&cm.length?`, the deck takes ${cm.length>1?98:99}`:''}. Tap a card to see it bigger, move it to a category or remove it. ${hint}</p>`
+   +(text?groups.map(g=>{const n=g.items.reduce((a,x)=>a+x.q,0);
+     return`<div class="grp"><h3>${esc(g.title)}${g.fixed?'':` <em>${n}</em>`}</h3><div class="tbl rows"><table>${g.items.map(x=>`<tr><td style="width:36px">${x.cmdr?'':x.q+'×'}</td><td>${cl(x.name)}</td><td>${x.c?esc(x.c.mana_cost||faces(x.c)[0].mana_cost||''):''}</td><td>${x.cmdr?'':catSelect(d,x.name)}</td><td>${x.cmdr?'':`<button class="x" data-act="cut" data-cut="${esc(x.name)}" data-k="1" aria-label="Remove one ${esc(x.name)}">×</button>`}</td></tr>`).join('')}</table></div></div>`}).join('')
+   :`<div class="${vw==='stack'?'cols':'cols grids'}" style="--cw:${esc(S.ui.sz||'150px')}">${groups.map(g=>{const n=g.items.reduce((a,x)=>a+x.q,0);
+     return`<div class="col${g.hide?' hid':''}" data-drop="${g.fixed?0:1}" data-cat="${esc(g.id)}"><h3>${esc(g.title)}${g.fixed?'':` <em>${n}</em>`}</h3><div class="${vw==='stack'?'stack':'grid'}">${g.items.length?g.items.map(vw==='stack'?stripHtml:tileHtml).join(''):'<p class="note drop">Drop cards here</p>'}</div></div>`}).join('')}</div>`);
+}
+
+
+// ---- cuts: selection, saved pre-cut version, revert ----
+const selBoxes=box=>[...document.querySelectorAll(`input[data-sel="${box}"]:checked`)];
+function updCount(box){const n=selBoxes(box).reduce((a,r)=>a+(+r.dataset.k||1),0);document.querySelectorAll(`[data-count="${box}"]`).forEach(x=>x.textContent=n)}
+async function cutMutate(fn){const d=D();if(!d.preCuts)d.preCuts={cards:JSON.stringify(d.cards),at:Date.now()};save();await mutate(fn)}
+function renderRevert(){
+  const d=D(),sec=$('#revert');if(!d||!d.preCuts){sec.hidden=true;return}
+  const base=JSON.parse(d.preCuts.cards),cur=d.cards,diff=[];
+  for(const k of new Set([...Object.keys(base),...Object.keys(cur)])){const x=(cur[k]||0)-(base[k]||0);if(x)diff.push([k,x])}
+  if(!diff.length){d.preCuts=null;save();sec.hidden=true;return}
+  const rem=diff.filter(x=>x[1]<0),add=diff.filter(x=>x[1]>0),n=a=>a.reduce((t,x)=>t+Math.abs(x[1]),0),nm=a=>a.slice(0,14).map(([k,x])=>cl(k)+(Math.abs(x)>1?' ×'+Math.abs(x):'')).join(', ')+(a.length>14?' and more':'');
+  sec.hidden=false;
+  $('#revertbody').innerHTML=`<p>Your list was saved before the first cut, on ${esc(new Date(d.preCuts.at).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}))}. Since then you have removed ${n(rem)} card${n(rem)===1?'':'s'}${rem.length?` (${nm(rem)})`:''}${add.length?` and added ${n(add)} (${nm(add)})`:''}.</p><p><button data-act="revert">Revert to before the cuts</button> <button class="alt" data-act="keepcuts">Keep these cuts</button></p><p class="note">Reverting restores the whole list, including any other edits since. Undo last change brings the cuts back. Keep these cuts forgets the saved list, and the next cut saves a fresh one.</p>`;
+}
+document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('input[data-sel]'))updCount(e.target.dataset.sel)});
+
+// ---------- actions ----------
+async function addCard(name,q=1){
+  const d=D()||newDeck('Deck 1'),c=get(name),basic=/Basic/.test(c?.type_line||''),k=keyOf(d.cards,name);
+  if(k&&!basic){status(name+' is already in the deck.');return}
+  await mutate(cs=>inc(cs,k||name,basic?q:1));
+}
+document.addEventListener('click',async e=>{
+  const a=e.target.closest('[data-card]');
+  if(a){e.preventDefault();if(NOCLICK)return;return showCard(a.dataset.card)}
+  if(e.target.closest('[data-close]'))return $('#dlg').close();
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const{act,cut,add,k}=b.dataset;if($('#dlg').open)$('#dlg').close();
+  if(act==='setn'){$('#mbN').value=b.dataset.n;return}
+  if(act==='selall'){const all=[...document.querySelectorAll(`input[data-sel="${b.dataset.box}"]`)],on=all.some(x=>!x.checked);all.forEach(x=>x.checked=on);updCount(b.dataset.box);return}
+  if(act==='cutsel'||act==='swapsel'){
+    let rows=selBoxes(b.dataset.box);if(act==='swapsel')rows=rows.filter(r=>r.dataset.add);
+    if(!rows.length){status(act==='swapsel'?'Tick cards that have a suggested replacement first.':'Tick the cards you want to cut first.');return}
+    const n=rows.reduce((a,r)=>a+(+r.dataset.k||1),0),swap=act==='swapsel';
+    await cutMutate(cs=>rows.forEach(r=>{decN(cs,r.dataset.cut,+r.dataset.k||1);if(swap&&!keyOf(cs,r.dataset.add))inc(cs,r.dataset.add)}));
+    status(`${swap?'Swapped':'Cut'} ${n} card${n===1?'':'s'}. Revert to before the cuts is at the top of this tab.`);return;
+  }
+  if(act==='revert'){const d=D();if(!d||!d.preCuts)return;d.prev=JSON.stringify(d.cards);d.cards=JSON.parse(d.preCuts.cards);d.preCuts=null;save();await analyse();status('Reverted to the list from before the cuts.');return}
+  if(act==='keepcuts'){const d=D();if(d){d.preCuts=null;save();renderRevert()}return}
+  if(act==='catren'){const c=S.cats.find(x=>x.id===b.dataset.id),n=c&&prompt('New name?',c.name);if(n&&n.trim()){c.name=n.trim();save();renderCats()}return}
+  if(act==='catdel'){const c=S.cats.find(x=>x.id===b.dataset.id);if(!c||!confirm(`Delete the category "${c.name}"? Cards in it just lose the category.`))return;S.cats=S.cats.filter(x=>x!==c);S.decks.forEach(d=>{for(const k of Object.keys(d.tags||{}))if(d.tags[k]===c.id)delete d.tags[k]});save();renderCats();return}
+  if(act==='util'){
+    const rm=b.dataset.rm;
+    const reopen=EDHOPEN;
+    await mutate(cs=>{if(rm)decN(cs,rm);if(!keyOf(cs,add))inc(cs,add)});
+    await utilUI();if(reopen)await edhLandsUI();return;
+  }
+  if(act==='edhall'){
+    const sim=CTX.items.map(d=>({...d})),plan=EDHROWS.slice(0,5).map(r=>{const rm=swapBasic(sim,CTX.cm,r.c),s=sim.find(d=>d.name===rm);if(s)s.q--;return[r.name,rm]});
+    await mutate(cs=>plan.forEach(([n,rm])=>{if(rm)decN(cs,rm);if(!keyOf(cs,n))inc(cs,n)}));
+    await utilUI();await edhLandsUI();return;
+  }
+  if(act==='combos'){
+    if(!BRK)return;const{items,cm}=BRK,sig=deckSig(items,cm);status('Asking Commander Spellbook…');
+    try{COMBOS={sig,...await spellbook(items,cm)}}catch(err){COMBOS={sig,err:err.message,list:[]}}
+    await brkRender(0,items,cm);status('Done.');return;
+  }
+  if(act==='mbapply'){
+    if(!CTX||!BUILT)return;
+    await mutate(cs=>{CTX.landNames.forEach(n=>{const q=keyOf(cs,n);if(q)delete cs[q]});BUILT.forEach(([n,q])=>inc(cs,n,q))});
+    status('Mana base applied. Use Undo last change to go back.');return;
+  }
+  if(act==='add')await addCard(add);
+  else if(act==='cut')await mutate(cs=>decN(cs,cut,+k||1));
+  else if(act==='swap')await mutate(cs=>{decN(cs,cut);if(!keyOf(cs,add))inc(cs,add)});
+});
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+// ---- autocomplete dropdown ----
+function attachAC(inp,search,pick){
+  const ul=inp.nextElementSibling;let items=[],sel=-1,t,seq=0;
+  inp.setAttribute('role','combobox');inp.setAttribute('aria-autocomplete','list');inp.setAttribute('aria-expanded','false');inp.setAttribute('autocomplete','off');inp.setAttribute('autocapitalize','off');
+  ul.setAttribute('role','listbox');
+  const close=()=>{ul.hidden=true;sel=-1;inp.setAttribute('aria-expanded','false')};
+  const draw=()=>{ul.innerHTML=items.map((n,i)=>`<li role="option" data-i="${i}" aria-selected="${i===sel}" class="${i===sel?'on':''}">${esc(n)}</li>`).join('');ul.hidden=!items.length;inp.setAttribute('aria-expanded',String(!!items.length))};
+  const choose=i=>{const v=items[i];inp.value=v;close();pick(v)};
+  inp.addEventListener('input',()=>{
+    clearTimeout(t);const q=inp.value.trim();
+    if(q.length<2){seq++;items=[];draw();return}
+    const my=++seq;t=setTimeout(async()=>{let r=[];try{r=await search(q)}catch(e){}if(my!==seq)return;items=r.slice(0,8);sel=-1;draw()},180);
+  });
+  inp.addEventListener('keydown',e=>{
+    if(ul.hidden||!items.length)return;
+    if(e.key==='ArrowDown'){sel=(sel+1)%items.length;draw();e.preventDefault()}
+    else if(e.key==='ArrowUp'){sel=(sel<=0?items.length:sel)-1;draw();e.preventDefault()}
+    else if(e.key==='Enter'&&sel>=0){e.preventDefault();e.stopImmediatePropagation();choose(sel)}
+    else if(e.key==='Escape')close();
+  });
+  ul.addEventListener('mousedown',e=>e.preventDefault());
+  ul.addEventListener('click',e=>{const li=e.target.closest('li');if(li)choose(+li.dataset.i)});
+  inp.addEventListener('blur',()=>setTimeout(close,200));
+}
+const acName=async q=>{const r=await fetch(API+'/cards/autocomplete?q='+encodeURIComponent(q));return r.ok?(await r.json()).data||[]:[]};
+const acCmdr=async q=>{
+  const r=await fetch(API+'/cards/search?order=edhrec&unique=cards&q='+encodeURIComponent(q+' is:commander'),{headers:{Accept:'application/json'}});
+  const l=r.ok?((await r.json()).data||[]).map(c=>(put(c),c.name)):[];
+  return l.length?l:acName(q);
+};
+async function commitCmdr(field,v){
+  const d=D();if(!d)return;v=v.trim();
+  if(!v){if(d[field]){d[field]='';d.guess=false;save();renderBar();analyse()}return}
+  if(d[field]&&nk(d[field])===nk(v))return;
+  status('Finding card…');const c=await named(v);
+  if(!c){status(`No card matched "${v}".`);return}
+  d[field]=c.name;if(field==='cmdr')d.guess=false;save();renderBar();analyse();
+}
+attachAC($('#cmdr'),acCmdr,v=>commitCmdr('cmdr',v));
+attachAC($('#partner'),acCmdr,v=>commitCmdr('partner',v));
+attachAC($('#nCmdr'),acCmdr,()=>{});attachAC($('#nPartner'),acCmdr,()=>{});
+attachAC($('#addn'),acName,v=>{$('#addn').value=v;addTyped()});
+$('#cmdr').addEventListener('change',e=>commitCmdr('cmdr',e.target.value));
+$('#partner').addEventListener('change',e=>commitCmdr('partner',e.target.value));
+$('#cmdr').addEventListener('keydown',e=>{if(e.key==='Enter')commitCmdr('cmdr',e.target.value)});
+$('#partner').addEventListener('keydown',e=>{if(e.key==='Enter')commitCmdr('partner',e.target.value)});
+
+// ---- drag cards between categories (mouse, or press and hold on touch) ----
+let DR=null,NOCLICK=false;
+const dragOn=()=>S.ui.grp==='cat'&&S.cats.length>0&&S.ui.vw!=='list';
+function dragEnd(){
+  const st=DR;DR=null;if(!st)return;
+  clearTimeout(st.t);cancelAnimationFrame(st.raf);
+  if(st.ghost)st.ghost.remove();st.el.classList.remove('lift');document.body.classList.remove('dr');
+  document.querySelectorAll('.col.over').forEach(c=>c.classList.remove('over'));
+}
+function dragOver(st){
+  const col=document.elementFromPoint(st.px,st.py)?.closest('.col');
+  document.querySelectorAll('.col.over').forEach(c=>c!==col&&c.classList.remove('over'));
+  st.over=col&&col.dataset.drop==='1'?col:null;if(st.over)st.over.classList.add('over');
+  st.ghost.style.left=Math.min(st.px+10,innerWidth-st.ghost.offsetWidth-6)+'px';st.ghost.style.top=(st.py+10)+'px';
+}
+function dragStart(st){
+  st.on=true;st.px=st.x;st.py=st.y;
+  st.ghost=document.createElement('div');st.ghost.className='ghost';st.ghost.textContent=st.name;document.body.appendChild(st.ghost);
+  st.el.classList.add('lift');document.body.classList.add('dr');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  const tick=()=>{if(DR!==st)return;if(st.py<70)scrollBy(0,-14);else if(st.py>innerHeight-70)scrollBy(0,14);dragOver(st);st.raf=requestAnimationFrame(tick)};tick();
+}
+$('#listout').addEventListener('pointerdown',e=>{
+  if(!dragOn()||(e.pointerType==='mouse'&&e.button!==0))return;
+  const el=e.target.closest('[data-card]');if(!el||el.dataset.cmdr)return;
+  dragEnd();
+  const st=DR={el,name:el.dataset.card,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType!=='mouse',on:false};
+  if(st.touch)st.t=setTimeout(()=>{if(DR===st)dragStart(st)},300);
+});
+document.addEventListener('pointermove',e=>{
+  const st=DR;if(!st||e.pointerId!==st.id)return;
+  if(!st.on){
+    if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<=8)return;
+    if(st.touch){dragEnd();return}
+    dragStart(st);
+  }
+  st.px=e.clientX;st.py=e.clientY;dragOver(st);
+});
+document.addEventListener('pointerup',e=>{
+  const st=DR;if(!st||e.pointerId!==st.id)return;
+  if(!st.on){dragEnd();return}
+  st.px=e.clientX;st.py=e.clientY;dragOver(st);
+  const col=st.over,name=st.name;dragEnd();NOCLICK=true;setTimeout(()=>NOCLICK=false,60);
+  if(col){const d=D();if(!d)return;d.tags=d.tags||{};const k=nk(name),id=col.dataset.cat;
+    if(id){if(d.tags[k]===id)return;setTag(d,name,id)}else{if(!d.tags[k])return;setTag(d,name,'')}
+    save();renderList();status(id?`Moved ${name} to ${S.cats.find(c=>c.id===id)?.name||'a category'}.`:`Took ${name} out of its category.`)}
+});
+document.addEventListener('pointercancel',()=>dragEnd());
+document.addEventListener('touchmove',e=>{if(DR&&DR.on&&e.cancelable)e.preventDefault()},{passive:false});
+$('#listout').addEventListener('contextmenu',e=>{if(e.target.closest('[data-card]'))e.preventDefault()});
+$('#listout').addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('[data-card]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showCard(el.dataset.card)}});
+
+// ---- on narrow screens, wide tables turn into stacked cards (labels come from the header row) ----
+function stackTables(){
+  document.querySelectorAll('#swaps table,#adds table,#utilout table,#edhout table,#planbody table').forEach(t=>{
+    if(t.dataset.rs)return;const hr=t.querySelector('tr'),hs=hr?[...hr.children].map(h=>h.textContent.trim()):[];
+    if(!hr||!hr.querySelector('th'))return;
+    t.dataset.rs='1';t.classList.add('rs');hr.classList.add('hd');
+    t.querySelectorAll('tr').forEach(r=>{if(r!==hr)[...r.children].forEach((c,i)=>{c.dataset.l=hs[i]||''})});
+  });
+}
+let STK=0;
+new MutationObserver(()=>{cancelAnimationFrame(STK);STK=requestAnimationFrame(stackTables)}).observe(document.querySelector('main'),{childList:true,subtree:true});
+
+$('#bCreate').onclick=createDeck;
+$('#bCatAdd').onclick=addCat;$('#bCatStd').onclick=()=>{const n=addStd();save();renderCats();status(n?`Restored ${n} standard categor${n===1?'y':'ies'}.`:'All the standard categories are already there.')};$('#catn').addEventListener('keydown',e=>{if(e.key==='Enter')addCat()});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+$('#grp').onchange=e=>{S.ui.grp=e.target.value;save();renderList()};
+$('#vw').onchange=e=>{S.ui.vw=e.target.value;save();renderList()};
+$('#sz').onchange=e=>{S.ui.sz=e.target.value;save();renderList()};
+$('#auto').onchange=e=>{S.ui.auto=e.target.checked;save();if(S.ui.auto)autoTag(D());renderList()};
+$('#bAuto').onclick=()=>{const d=D();if(!d)return;const n=autoTag(d,true);renderList();status(n?`Sorted ${n} card${n===1?'':'s'} into your categories.`:'Nothing left to sort. Cards that fit no category stay grouped by type.')};
+document.addEventListener('change',e=>{
+  const s=e.target.closest&&e.target.closest('select[data-tagfor]');if(!s)return;
+  const d=D();if(!d)return;d.tags=d.tags||{};const k=nk(s.dataset.tagfor);
+  setTag(d,s.dataset.tagfor,s.value);save();renderList();
+});
+addEventListener('hashchange',route);
+$('#bRen').onclick=()=>{const d=D();if(!d)return;const n=prompt('New name?',d.name);if(n){d.name=n.trim();save();renderBar()}};
+$('#bDel').onclick=()=>{const d=D();if(!d||!confirm(`Delete "${d.name}"? This cannot be undone.`))return;S.decks=S.decks.filter(x=>x!==d);S.cur=null;AN=null;save();location.hash='#/'};
+$('#bUndo').onclick=()=>{const d=D();if(!d?.prev){status('Nothing to undo.');return}const now=JSON.stringify(d.cards);d.cards=JSON.parse(d.prev);d.prev=now;save();analyse()};
+$('#bCopy').onclick=async()=>{const d=D();if(!d)return;const t=[d.cmdr&&`1 ${d.cmdr}`,d.partner&&`1 ${d.partner}`,...Object.entries(d.cards).map(([n,q])=>`${q} ${n}`)].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);status('List copied.')}catch(_){$('#deck').value=t;$('#deck').closest('details').open=true;status('Copy blocked, so the list is in the import box.')}};
+$('#bImp').onclick=async()=>{
+  const{cards,cmdrs}=parseList($('#deck').value);if(!Object.keys(cards).length&&!cmdrs.length){status('Paste a decklist first.');return}
+  const d=D();if(!d)return;d.prev=JSON.stringify(d.cards);
+  if(!d.cmdr){
+    let cm=cmdrs[0]||'';if(!cm){cm=Object.keys(cards)[0];delete cards[cm];d.guess=true}
+    const c=await named(cm);d.cmdr=c?c.name:cm;if(cmdrs[1]&&!d.partner)d.partner=cmdrs[1];
+  }
+  d.cards=cards;save();$('#deck').value='';$('#deck').closest('details').open=false;renderBar();analyse();
+};
+async function addTyped(){
+  const raw=$('#addn').value.trim();if(!raw)return;status('Finding card…');
+  const c=await named(raw);if(!c){status(`No card matched "${raw}".`);return}
+  $('#addn').value='';await addCard(c.name,Math.max(1,+$('#addq').value||1));
+}
+$('#bAdd').onclick=addTyped;$('#addn').addEventListener('keydown',e=>{if(e.key==='Enter')addTyped()});
+
+$('#lfmode').onchange=()=>analyse();
+$('#tier').onchange=()=>{$('#budbox').hidden=$('#tier').value!=='4'};
+$('#bUtil').onclick=()=>utilUI();
+$('#bEdhL').onclick=()=>edhLandsUI();
+$('#bBuild').onclick=async()=>{
+  if(!CTX){status('Add some cards first.');return}
+  const tier=+$('#tier').value,N=Math.max(20,Math.min(60,Math.round(+$('#mbN').value||CTX.defaultN)));
+  const lm=lfOf(CTX.items,CTX.cm,$('#lfmode').value),locked=$('#mbKeep').checked?keptOf(CTX.items):[];
+  let prices=null,B=null;
+  if(tier===4){
+    B=budgetOf();
+    try{prices=await priceMap(poolFor(CTX.ci,lm).map(p=>p.n),B.cur,status)}catch(e){status('Could not fetch prices: '+e.message);return}
+    const unknown=Object.values(prices).filter(v=>v==null).length;
+    status(unknown?`Done. ${unknown} land${unknown>1?'s':''} had no price on Scryfall and were left out.`:'Done.');
+  }
+  const r=buildBase({spells:nonland(CTX.items),cm:CTX.cm,ci:CTX.ci,tier,N,lm,locked,avg:CTX.avg,prices,budget:B&&B.amt});
+  BUILT=[...r.nonbasic.map(e=>[e.n,1]),...Object.entries(r.basics).filter(([,q])=>q).map(([x,q])=>[BASIC[x],q]),...(r.wastes?[['Wastes',r.wastes]]:[])];
+  $('#mbout').innerHTML=mbHtml(r,{tier,lm,spellQty:CTX.spellQty,target:CTX.target,budget:B});
+};
+
+calc();route();
+</script></body></html>
