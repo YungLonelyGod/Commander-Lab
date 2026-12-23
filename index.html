@@ -296,8 +296,8 @@ button.tab{padding-left:8px;padding-right:8px}
 const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let ST;
-const status=t=>{clearTimeout(ST);$('#status').textContent=t;if(/^(Done|List copied|Mana base applied)/.test(t))ST=setTimeout(()=>{if($('#status').textContent===t)$('#status').textContent=''},3500)};
-const nk=n=>String(n).toLowerCase().split(' // ')[0].trim();
+const status=t=>{clearTimeout(ST);$('#status').textContent=t;if(t&&!/(…|\.\.\.)$/.test(t))ST=setTimeout(()=>{if($('#status').textContent===t)$('#status').textContent=''},t.length>70?7000:4000)};
+const nk=n=>String(n).toLowerCase().replace(/[\u2018\u2019\u02bc`]/g,"'").split(' // ')[0].trim();
 const cl=n=>`<a href="#" data-card="${esc(n)}">${esc(n)}</a>`;
 const pct=x=>Number.isFinite(x)?(x*100).toFixed(1)+'%':'n/a';
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
