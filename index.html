@@ -207,6 +207,10 @@ button.tab[aria-selected=true]{border-bottom-color:var(--tc);color:var(--tc)}
 button.tab[data-tab=list]{--tc:var(--c-list)}button.tab[data-tab=overview]{--tc:var(--c-overview)}button.tab[data-tab=mana]{--tc:var(--c-mana)}button.tab[data-tab=improve]{--tc:var(--c-improve)}
 .tabs{border-bottom-color:color-mix(in srgb,var(--ac) 35%,var(--bd))}
 button.tab{padding-left:8px;padding-right:8px}
+.px{position:absolute;left:5px;bottom:4px;z-index:2;font:700 10.5px/1.5 Inter,system-ui,sans-serif;background:rgba(10,16,24,.78);color:#fff;border-radius:6px;padding:0 6px;pointer-events:none}
+.sc .px{bottom:auto;top:50%;transform:translateY(-50%);left:auto;right:6px;font-size:10px}.px:empty,.px2:empty{display:none}
+.px2{color:var(--mut);font-size:.9em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pxbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600;color:var(--fg)}.pxbar select{padding:5px 28px 5px 10px}
 ::selection{background:color-mix(in srgb,var(--ac) 30%,transparent)}
 </style></head><body><main>
 <h1>Commander Lab</h1>
@@ -620,6 +624,35 @@ async function priceMap(names,cur,note){
   }
   savePrices();return out;
 }
+// ---- deck prices: cheapest paper printing for every card, shown wherever a card appears ----
+const PC=()=>S.ui.pc==='usd'?'usd':'eur';
+const money=(v,c)=>v==null?'':CURS[c].sym+v.toFixed(2);
+let PXCH=Promise.resolve();const PXQ=new Map();
+function pxQueue(name,c){const k=c+'|'+nk(name);if(k in PRICES)return Promise.resolve();if(PXQ.has(k))return PXQ.get(k);
+  const p=PXCH=PXCH.then(async()=>{if(k in PRICES)return;await cheapest(name,c);await sleep(110)}).catch(()=>{});PXQ.set(k,p);p.then(()=>PXQ.delete(k));return p}
+const pxHas=(name,c=PC())=>(c+'|'+nk(name)) in PRICES;
+const pxVal=(name,c=PC())=>PRICES[c+'|'+nk(name)];
+function pxPaint(root){
+  (root||document).querySelectorAll('[data-px]').forEach(el=>{
+    const v=pxHas(el.dataset.px)?pxVal(el.dataset.px):undefined,t=v==null?'':money(v,PC());
+    if(el.tagName==='OPTION'){const b=el.dataset.base||(el.dataset.base=el.textContent);el.textContent=t?b.replace(/\)$/,', '+t+')'):b}
+    else el.textContent=t});
+  pxTotal();
+}
+function pxTotal(){
+  const el=$('#deckpx'),d=D();if(!el||!d)return;
+  const names=[...Object.entries(d.cards).map(([n,q])=>[n,q]),...[d.cmdr,d.partner].filter(Boolean).map(n=>[n,1])];
+  let sum=0,have=0,cnt=0;for(const[n,q]of names){cnt++;if(pxHas(n)){const v=pxVal(n);if(v!=null){sum+=v*q;have++}}}
+  el.textContent=have?`Cheapest printings total ${money(sum,PC())}${have<cnt?` (${have} of ${cnt} priced so far)`:''}`:'Pricing cards…';
+}
+async function pxRefresh(root,extra){
+  const els=[...(root||document).querySelectorAll('[data-px]')],d=D();
+  const names=[...new Set([...els.map(e=>e.dataset.px),...(extra||[])])];
+  pxPaint(root);const need=names.filter(n=>!pxHas(n));if(!need.length)return;
+  let i=0;for(const n of need){await pxQueue(n,PC());if(++i%6===0)pxPaint(root)}
+  savePrices();pxPaint(root);
+}
+const pxSpan=(name,cls='px')=>`<span class="${cls}" data-px="${esc(name)}"></span>`;
 const budgetOf=()=>({cur:$('#cur').value,sym:CURS[$('#cur').value].sym,amt:Math.max(0,+$('#bud').value||0)});
 // which pool lands could possibly be used in these colours, so only those get priced
 function poolFor(ci,lm){
@@ -1050,7 +1083,7 @@ async function gcSuggest(I,items,cm){
         alts.sort((a,b)=>b._sc-a._sc);
         out.push({g,alts:alts.slice(0,10),first:i<nCut,fast:g.cat===FAST&&T<4});
       }
-      html+=`<div class="tbl"><table><tr><th>Game Changer</th><th>Why</th><th>Replace with</th><th></th></tr>${out.map(({g,alts,first,fast})=>`<tr><td>${cl(g.name)}</td><td>${fast?'Fast mana, not allowed':first?'Suggested cut':'Optional'}</td><td>${alts.length?`<select aria-label="Replacement for ${esc(g.name)}">${alts.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (${c.cmc}${pOf2(c.name)!=null?', '+pct(pOf2(c.name)):''})</option>`).join('')}</select> <button class="mini alt" data-act="gcview" title="Look at this card">View</button>`:'<span class="note">no match found</span>'}</td><td>${alts.length?`<button class="mini" data-act="gcswap" data-cut="${esc(g.name)}">Swap</button>`:`<button class="mini alt" data-act="cut" data-cut="${esc(g.name)}" data-k="1">Remove</button>`}</td></tr>`).join('')}</table></div><p class="note">Replacements do the same job as the card they replace (draw engines for draw engines, mana for mana, and so on), are not Game Changers and fit your colours. Ones that EDHREC says are popular with your commander come first. Press View to look at one before you swap. The number is how many decks for this commander run it, where EDHREC has it, and the mana value is in brackets.</p>`;
+      html+=`<div class="tbl"><table><tr><th>Game Changer</th><th>Why</th><th>Replace with</th><th></th></tr>${out.map(({g,alts,first,fast})=>`<tr><td>${cl(g.name)}</td><td>${fast?'Fast mana, not allowed':first?'Suggested cut':'Optional'}</td><td>${alts.length?`<select aria-label="Replacement for ${esc(g.name)}">${alts.map(c=>`<option value="${esc(c.name)}" data-px="${esc(c.name)}">${esc(c.name)} (${c.cmc}${pOf2(c.name)!=null?', '+pct(pOf2(c.name)):''})</option>`).join('')}</select> <button class="mini alt" data-act="gcview" title="Look at this card">View</button>`:'<span class="note">no match found</span>'}</td><td>${alts.length?`<button class="mini" data-act="gcswap" data-cut="${esc(g.name)}">Swap</button>`:`<button class="mini alt" data-act="cut" data-cut="${esc(g.name)}" data-k="1">Remove</button>`}</td></tr>`).join('')}</table></div><p class="note">Replacements do the same job as the card they replace (draw engines for draw engines, mana for mana, and so on), are not Game Changers and fit your colours. Ones that EDHREC says are popular with your commander come first. Press View to look at one before you swap. The number is how many decks for this commander run it, where EDHREC has it, and the mana value is in brackets.</p>`;
     }else{
       const room=cap===Infinity?null:cap-have;
       html+=cap===Infinity?`<p>Bracket 4 has no Game Changer limit. You have ${have}. Popular ones for your colours that are not in the deck:</p>`
@@ -1060,10 +1093,10 @@ async function gcSuggest(I,items,cm){
         await load(names);if(tok!==GCTOK)return;
         const rows=names.map(n=>get(n)).filter(c=>c&&GCMAP.has(nk(c.name))&&ok(c)&&kind(c)!=='land').map(c=>({c,p:pOf2(c.name),k:GCMAP.get(nk(c.name))}))
           .sort((a,b)=>(b.p??-1)-(a.p??-1)||(a.c.edhrec_rank??9e9)-(b.c.edhrec_rank??9e9)).slice(0,8);
-        html+=rows.length?`<div class="tbl"><table><tr><th>Card</th><th>Type</th><th>Role</th><th>Mana value</th><th>In EDHREC decks</th><th></th></tr>${rows.map(({c,p,k})=>`<tr><td>${cl(c.name)}</td><td>${esc(k)}</td><td>${esc(categorise(c))}</td><td>${c.cmc}</td><td>${p!=null?pct(p):'<span class="note">no data</span>'}</td><td><button class="mini" data-act="add" data-add="${esc(c.name)}">Add</button></td></tr>`).join('')}</table></div><p class="note">Lands that are Game Changers are not listed. Add one by hand if you want it.</p>`:'<p>No Game Changers in your colours are left to add.</p>';
+        html+=rows.length?`<div class="tbl"><table><tr><th>Card</th><th>Type</th><th>Role</th><th>Mana value</th><th>In EDHREC decks</th><th>Price</th><th></th></tr>${rows.map(({c,p,k})=>`<tr><td>${cl(c.name)}</td><td>${esc(k)}</td><td>${esc(categorise(c))}</td><td>${c.cmc}</td><td>${p!=null?pct(p):'<span class="note">no data</span>'}</td><td>${pxSpan(c.name,'px2')}</td><td><button class="mini" data-act="add" data-add="${esc(c.name)}">Add</button></td></tr>`).join('')}</table></div><p class="note">Lands that are Game Changers are not listed. Add one by hand if you want it.</p>`:'<p>No Game Changers in your colours are left to add.</p>';
       }
     }
-    if(tok===GCTOK)box.innerHTML=html;
+    if(tok===GCTOK){box.innerHTML=html;pxRefresh(box).catch(()=>{})}
   }catch(e){if(tok===GCTOK)box.innerHTML=head+'<p class="warn">Could not look up suggestions: '+esc(e.message)+'</p>'}
 }
 const deckSig=(items,cm)=>JSON.stringify([cm.map(c=>c.name),items.map(d=>[d.name,d.q]).sort()]);
@@ -1225,9 +1258,10 @@ async function run(my,d){
     const cuts=cutPool(items).map(x=>({...x,p:x.p??0})).filter(x=>x.p<0.15&&!x.on).sort((a,b)=>(b.cmc>=5)-(a.cmc>=5)||b.cmc-a.cmc||a.p-b.p).slice(0,14),used=new Set();
     $('#swaps').innerHTML=(cuts.length?`<p>These are the nonland cards least played with this commander, most expensive first.${PL.length?` Cards that fit your plan (${esc(PL.map(p=>p.label).join(', '))}) are left out.`:''} Tick the ones you want, then cut them or swap them for the suggested card.</p><div class="bar"><button class="alt mini" data-act="selall" data-box="swaps">Select all or none</button><button data-act="cutsel" data-box="swaps">Cut selected (<span data-count="swaps">0</span>)</button><button class="alt" data-act="swapsel" data-box="swaps">Swap selected</button></div><div class="tbl"><table><tr><th>Cut</th><th>Mana value</th><th>In EDHREC decks</th><th>Consider instead</th></tr>${cuts.map(x=>{
       const a=adds.find(y=>!used.has(y.name)&&y.on&&y.cmc<=x.cmc)||adds.find(y=>!used.has(y.name)&&y.cat===x.cat&&y.cmc<x.cmc)||adds.find(y=>!used.has(y.name)&&y.cmc<x.cmc&&y.cmc<=3);if(a)used.add(a.name);
-      return`<tr><td><label class="chk"><input type="checkbox" data-sel="swaps" data-cut="${esc(x.name)}" data-k="1" data-add="${esc(a?a.name:'')}"><span>${cl(x.name)}</span></label></td><td>${x.cmc}</td><td>${pct(x.p)}</td><td>${a?`${cl(a.name)} (${a.cmc}, ${esc(a.cat)}, ${pct(a.p)})`:'<span class="note">no cheaper match found</span>'}</td></tr>`}).join('')}</table></div><p class="note">Replacements prefer the same role at a lower mana value. Swap selected only changes cards that have a suggestion. Spell-lands (MDFCs) are never suggested as cuts because they count as lands first.</p>`:'<p>Every nonland card is common in EDHREC lists for this commander.</p>');
+      return`<tr><td><label class="chk"><input type="checkbox" data-sel="swaps" data-cut="${esc(x.name)}" data-k="1" data-add="${esc(a?a.name:'')}"><span>${cl(x.name)} ${pxSpan(x.name,'px2')}</span></label></td><td>${x.cmc}</td><td>${pct(x.p)}</td><td>${a?`${cl(a.name)} (${a.cmc}, ${esc(a.cat)}, ${pct(a.p)}) ${pxSpan(a.name,'px2')}`:'<span class="note">no cheaper match found</span>'}</td></tr>`}).join('')}</table></div><p class="note">Replacements prefer the same role at a lower mana value. Swap selected only changes cards that have a suggestion. Spell-lands (MDFCs) are never suggested as cuts because they count as lands first.</p>`:'<p>Every nonland card is common in EDHREC lists for this commander.</p>');
     updCount('swaps');
-    $('#adds').innerHTML=`<div class="tbl"><table><tr><th>Card</th><th>Role</th><th>Mana value</th><th>In EDHREC decks</th><th>Synergy</th><th></th></tr>${adds.slice(0,25).map(x=>`<tr><td>${cl(x.name)}${x.on?' <span class="tag" title="Fits your plan">plan</span>':''}</td><td>${esc(x.cat)}</td><td>${x.cmc}</td><td>${pct(x.p)}</td><td>${(x.syn*100).toFixed(0)}%</td><td><button class="mini" data-act="add" data-add="${esc(x.name)}">Add</button></td></tr>`).join('')}</table></div>`;
+    $('#adds').innerHTML=`<div class="tbl"><table><tr><th>Card</th><th>Role</th><th>Mana value</th><th>In EDHREC decks</th><th>Synergy</th><th>Price</th><th></th></tr>${adds.slice(0,25).map(x=>`<tr><td>${cl(x.name)}${x.on?' <span class="tag" title="Fits your plan">plan</span>':''}</td><td>${esc(x.cat)}</td><td>${x.cmc}</td><td>${pct(x.p)}</td><td>${(x.syn*100).toFixed(0)}%</td><td>${pxSpan(x.name,'px2')}</td><td><button class="mini" data-act="add" data-add="${esc(x.name)}">Add</button></td></tr>`).join('')}</table></div>`;
+    pxRefresh($('#out')).catch(()=>{});
   }else $('#swaps').innerHTML=$('#adds').innerHTML=`<p class="warn">${d.cmdr?`EDHREC data was not available (${esc(edhErr)}), so swaps and additions are skipped. The gap suggestions under Roles still use Scryfall.`:'Enter a commander to get EDHREC suggestions.'}</p>`;
 
   // cards that fit the commander's plan (Scryfall)
@@ -1257,8 +1291,9 @@ async function showCard(n){
   const pick=has&&S.cats.length?catSelect(d,c.name).replace('<select ','<select id="dlgCat" '):'';
   dlg.innerHTML=`<div class="dl2"><div class="imgs${imgs.length>1?' two':''}">${imgs.map(u=>`<img src="${esc(u)}" alt="${esc(c.name)}">`).join('')}</div>
 <div class="ctl">${pick}<button data-act="${has?'cut':'add'}" data-${has?'cut':'add'}="${esc(c.name)}" data-k="1">${has?'Remove one':'Add to deck'}</button>${has&&/Basic/.test(c.type_line||'')?`<button class="alt" data-act="add" data-add="${esc(c.name)}">Add another</button>`:''}<button class="alt" data-close>Close</button></div>
+<p class="note" style="margin:6px 0">Cheapest printing: ${pxSpan(c.name,'px2')}</p>
 <details${imgs.length?'':' open'}><summary>${esc(c.name)}: card text</summary><p>${esc(c.type_line||'')} ${esc(c.mana_cost||'')}</p><p style="white-space:pre-line">${esc(oracle(c))}</p><p><a href="${esc(c.scryfall_uri||'#')}" target="_blank" rel="noopener">View on Scryfall</a></p>${has&&!S.cats.length?'<p class="note">Make categories on the front page to group cards here.</p>':''}</details></div>`;
-  dlg.showModal();
+  dlg.showModal();pxRefresh(dlg).catch(()=>{});
 }
 
 // ---------- navigation, home and decklist ----------
@@ -1398,11 +1433,11 @@ function badges(x){
 }
 function stripHtml(x){
   const src=imgOf(x.c);
-  return`<div class="sc" role="button" tabindex="0" data-card="${esc(x.name)}"${x.cmdr?' data-cmdr="1"':''} title="${esc(x.name)}${x.q>1?' ×'+x.q:''}">${src?`<img src="${esc(src)}" alt="${esc(x.name)}" draggable="false" loading="lazy" decoding="async">`:`<span class="nm">${esc(x.name)} ${esc(x.c?x.c.mana_cost||faces(x.c)[0].mana_cost||'':'')}</span>`}${badges(x)}</div>`;
+  return`<div class="sc" role="button" tabindex="0" data-card="${esc(x.name)}"${x.cmdr?' data-cmdr="1"':''} title="${esc(x.name)}${x.q>1?' ×'+x.q:''}">${src?`<img src="${esc(src)}" alt="${esc(x.name)}" draggable="false" loading="lazy" decoding="async">`:`<span class="nm">${esc(x.name)} ${esc(x.c?x.c.mana_cost||faces(x.c)[0].mana_cost||'':'')}</span>`}${badges(x)}${x.cmdr?'':pxSpan(x.name)}</div>`;
 }
 function tileHtml(x){
   const src=imgOf(x.c);
-  return`<div class="tile" role="button" tabindex="0" data-card="${esc(x.name)}"${x.cmdr?' data-cmdr="1"':''} title="${esc(x.name)}${x.q>1?' ×'+x.q:''}">${src?`<img loading="lazy" decoding="async" draggable="false" src="${esc(src)}" alt="${esc(x.name)}">`:`<span class="nm">${esc(x.name)}</span>`}${badges(x)}</div>`;
+  return`<div class="tile" role="button" tabindex="0" data-card="${esc(x.name)}"${x.cmdr?' data-cmdr="1"':''} title="${esc(x.name)}${x.q>1?' ×'+x.q:''}">${src?`<img loading="lazy" decoding="async" draggable="false" src="${esc(src)}" alt="${esc(x.name)}">`:`<span class="nm">${esc(x.name)}</span>`}${badges(x)}${x.cmdr?'':pxSpan(x.name)}</div>`;
 }
 function catSelect(d,name){
   if(!S.cats.length)return'';
@@ -1410,6 +1445,12 @@ function catSelect(d,name){
   return`<select data-tagfor="${esc(name)}" aria-label="Category for ${esc(name)}"><option value="">No category</option>${S.cats.map(c=>`<option value="${c.id}"${c.id===cur?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
 }
 function renderList(){
+  renderList0();
+  const d=D(),box=$('#listout');if(!d||!box||!Object.keys(d.cards).length)return;
+  box.insertAdjacentHTML('afterbegin',`<p class="note pxbar"><span id="deckpx"></span> <label class="inl" for="curSel">in</label> <select id="curSel" style="width:auto"><option value="eur"${PC()==='eur'?' selected':''}>€ (Cardmarket)</option><option value="usd"${PC()==='usd'?' selected':''}>$ (TCGplayer)</option></select></p>`);
+  pxRefresh(box,[...Object.keys(d.cards),...[d.cmdr,d.partner].filter(Boolean)]).catch(()=>{});
+}
+function renderList0(){
   const d=D(),box=$('#listout');if(!d){box.innerHTML='';return}
   d.tags=d.tags||{};
   const cm=[d.cmdr,d.partner].filter(Boolean).map(get).filter(Boolean),items=[];
@@ -1420,7 +1461,7 @@ function renderList(){
   const hint=text?'':mode!=='cat'?'Switch "Group by" to My categories first to drag cards between categories.':S.cats.length?'Press and hold a card, then drag it into a category. Drag it onto a type column to take it out of a category.':'Make categories on the front page, then drag cards into them here.';
   box.innerHTML=`<p class="note">${total} card${total===1?'':'s'} besides the commander${total!==(cm.length>1?98:99)&&cm.length?`, the deck takes ${cm.length>1?98:99}`:''}. Tap a card to see it bigger, move it to a category or remove it. ${hint}</p>`
    +(text?groups.map(g=>{const n=g.items.reduce((a,x)=>a+x.q,0);
-     return`<div class="grp"><h3>${esc(g.title)}${g.fixed?'':` <em>${n}</em>`}</h3><div class="tbl rows"><table>${g.items.map(x=>`<tr><td style="width:36px">${x.cmdr?'':x.q+'×'}</td><td>${cl(x.name)}</td><td>${x.c?esc(x.c.mana_cost||faces(x.c)[0].mana_cost||''):''}</td><td>${x.cmdr?'':catSelect(d,x.name)}</td><td>${x.cmdr?'':`<button class="x" data-act="cut" data-cut="${esc(x.name)}" data-k="1" aria-label="Remove one ${esc(x.name)}">×</button>`}</td></tr>`).join('')}</table></div></div>`}).join('')
+     return`<div class="grp"><h3>${esc(g.title)}${g.fixed?'':` <em>${n}</em>`}</h3><div class="tbl rows"><table>${g.items.map(x=>`<tr><td style="width:36px">${x.cmdr?'':x.q+'×'}</td><td>${cl(x.name)}</td><td>${x.c?esc(x.c.mana_cost||faces(x.c)[0].mana_cost||''):''}</td><td>${x.cmdr?'':pxSpan(x.name,'px2')}</td><td>${x.cmdr?'':catSelect(d,x.name)}</td><td>${x.cmdr?'':`<button class="x" data-act="cut" data-cut="${esc(x.name)}" data-k="1" aria-label="Remove one ${esc(x.name)}">×</button>`}</td></tr>`).join('')}</table></div></div>`}).join('')
    :`<div class="${vw==='stack'?'cols':'cols grids'}" style="--cw:${esc(S.ui.sz||'150px')}">${groups.map(g=>{const n=g.items.reduce((a,x)=>a+x.q,0);
      return`<div class="col${g.hide?' hid':''}" data-drop="${g.fixed?0:1}" data-cat="${esc(g.id)}"><h3>${esc(g.title)}${g.fixed?'':` <em>${n}</em>`}</h3><div class="${vw==='stack'?'stack':'grid'}">${g.items.length?g.items.map(vw==='stack'?stripHtml:tileHtml).join(''):'<p class="note drop">Drop cards here</p>'}</div></div>`}).join('')}</div>`);
 }
@@ -1612,6 +1653,7 @@ $('#seg').onclick=e=>{const b=e.target.closest('button[data-view]');if(b)goTab(b
 $('#grp').onchange=e=>{S.ui.grp=e.target.value;save();renderList()};
 $('#vw').onchange=e=>{S.ui.vw=e.target.value;save();renderList()};
 $('#sz').onchange=e=>{S.ui.sz=e.target.value;save();renderList()};
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='curSel'){S.ui.pc=e.target.value==='usd'?'usd':'eur';save();renderList();pxRefresh($('#out')).catch(()=>{})}});
 $('#auto').onchange=e=>{S.ui.auto=e.target.checked;save();if(S.ui.auto)autoTag(D());renderList()};
 $('#bAuto').onclick=()=>{const d=D();if(!d)return;const n=autoTag(d,true);renderList();status(n?`Sorted ${n} card${n===1?'':'s'} into your categories.`:'Nothing left to sort. Cards that fit no category stay grouped by type.')};
 document.addEventListener('change',e=>{
