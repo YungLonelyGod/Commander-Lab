@@ -241,7 +241,7 @@ button:is(.tab,.htb){padding-left:8px;padding-right:8px}
 
 <div id="deckv" hidden>
 <div class="top"><a class="back" href="#/">← All decks</a><h2 id="dname"></h2>
-<div class="bar" style="margin:0"><button class="alt mini" id="bUndo">Undo</button><details class="menu"><summary>More</summary><div class="mpop"><button class="alt" id="bRen">Rename</button><button class="alt" id="bCopy">Copy list</button><button class="alt" id="bDel">Delete deck</button></div></details></div></div>
+<div class="bar" style="margin:0"><button class="alt mini" id="bUndo">Undo</button><details class="menu"><summary>More</summary><div class="mpop"><button class="alt" id="bRen">Rename</button><button class="alt" id="bCopy">Copy list</button><button class="alt" id="bTxt">Download .txt</button><button class="alt" id="bShare" hidden>Share list…</button><button class="alt" id="bDel">Delete deck</button></div></details></div></div>
 <nav class="tabs" role="tablist" aria-label="Deck sections">
 <button class="tab" role="tab" data-tab="list">Decklist</button><button class="tab" role="tab" data-tab="overview">Overview</button><button class="tab" role="tab" data-tab="mana">Mana</button><button class="tab" role="tab" data-tab="improve">Improve</button></nav>
 
@@ -639,23 +639,54 @@ const pxHas=(name,c=PC())=>(c+'|'+nk(name)) in PRICES;
 const pxVal=(name,c=PC())=>PRICES[c+'|'+nk(name)];
 function pxPaint(root){
   (root||document).querySelectorAll('[data-px]').forEach(el=>{
-    const v=pxHas(el.dataset.px)?pxVal(el.dataset.px):undefined,t=v==null?'':money(v,PC());
+    const n=el.dataset.px;let t='';
+    if(pxHas(n)){const v=pxVal(n);t=v==null?'–':money(v,PC())}else{const a=pxApprox(n);if(a!=null)t='~'+money(a,PC())}
     if(el.tagName==='OPTION'){const b=el.dataset.base||(el.dataset.base=el.textContent);el.textContent=t?b.replace(/\)$/,', '+t+')'):b}
     else el.textContent=t});
   pxTotal();
 }
 function pxTotal(){
   const el=$('#deckpx'),d=D();if(!el||!d)return;
-  const names=[...Object.entries(d.cards).map(([n,q])=>[n,q]),...[d.cmdr,d.partner].filter(Boolean).map(n=>[n,1])];
-  let sum=0,have=0,cnt=0;for(const[n,q]of names){cnt++;if(pxHas(n)){const v=pxVal(n);if(v!=null){sum+=v*q;have++}}}
-  el.textContent=have?`Cheapest printings total ${money(sum,PC())}${have<cnt?` (${have} of ${cnt} priced so far)`:''}`:'Pricing cards…';
+  const names=[...Object.entries(d.cards),...[d.cmdr,d.partner].filter(Boolean).map(n=>[n,1])];
+  let sum=0,exact=0,approx=0,none=0;
+  for(const[n,q]of names){if(pxHas(n)){const v=pxVal(n);if(v!=null){sum+=v*q;exact++}else none++}else{const a=pxApprox(n);if(a!=null){sum+=a*q;approx++}else none++}}
+  el.textContent=exact+approx?`Cheapest printings total ${approx?'~':''}${money(sum,PC())}${approx?` (still refining ${approx} cards)`:''}${none&&!approx?` · ${none} with no price`:''}`:'Pricing cards…';
+}
+const isBasic=n=>/^(snow-covered )?(plains|island|swamp|mountain|forest|wastes)$/i.test(String(n).trim());
+const pxApprox=(name,c=PC())=>{const k=get(name);const x=k&&k.prices&&parseFloat(k.prices[c]||k.prices[c+'_foil']);return x>0?x:undefined};
+let PXPEND=0;
+async function priceBatch(batch,cur){
+  const want=new Map(batch.map(n=>[nk(n),n])),got=new Map(),foil=new Map();
+  const q='('+batch.map(n=>'!"'+((get(n)||{}).name||n).replace(/"/g,'')+'"').join(' or ')+') game:paper';
+  let url=`${API}/cards/search?unique=prints&order=${cur}&dir=asc&q=${encodeURIComponent(q)}`;
+  for(let pg=0;pg<12&&url;pg++){
+    let r;try{r=await fetch(url,{headers:{Accept:'application/json'}})}catch(e){return false}
+    await sleep(110);
+    if(r.status===404)break;if(!r.ok)return false;
+    const j=await r.json();let sawNone=false;
+    for(const c of j.data||[]){const k=nk(c.name);if(!want.has(k))continue;
+      const v=parseFloat(c.prices&&c.prices[cur]);
+      if(v>0){if(!got.has(k))got.set(k,v)}else{sawNone=true;const f=parseFloat(c.prices&&c.prices[cur+'_foil']);if(f>0&&(!foil.has(k)||f<foil.get(k)))foil.set(k,f)}}
+    if(got.size>=want.size||sawNone)break;
+    url=j.has_more?j.next_page:null;
+  }
+  for(const[k]of want){const v=got.has(k)?got.get(k):(foil.has(k)?foil.get(k):null);PRICES[cur+'|'+k]=v}
+  return true;
+}
+async function pxFetchMany(names,cur,tick){
+  const todo=[...new Set(names)].filter(n=>!pxHas(n,cur));
+  const basics=todo.filter(isBasic),rest=todo.filter(n=>!isBasic(n));
+  for(const b of basics){await cheapest(b,cur);tick&&tick()}
+  let i=0;while(i<rest.length){const batch=[];let len=0;while(i<rest.length&&len<650&&batch.length<25){const n=rest[i++];batch.push(n);len+=((get(n)||{}).name||n).length+8}
+    const ok=await priceBatch(batch,cur);savePrices();tick&&tick();if(!ok)await sleep(1500)}
 }
 async function pxRefresh(root,extra){
-  const els=[...(root||document).querySelectorAll('[data-px]')],d=D();
-  const names=[...new Set([...els.map(e=>e.dataset.px),...(extra||[])])];
-  pxPaint(root);const need=names.filter(n=>!pxHas(n));if(!need.length)return;
-  let i=0;for(const n of need){await pxQueue(n,PC());if(++i%6===0)pxPaint(root)}
-  savePrices();pxPaint(root);
+  const els=[...(root||document).querySelectorAll('[data-px]')];
+  const names=[...new Set([...els.map(e=>e.dataset.px),...(extra||[])])],cur=PC();
+  pxPaint(root);const need=names.filter(n=>!pxHas(n,cur));if(!need.length)return;
+  PXPEND+=need.length;
+  try{await pxFetchMany(need,cur,()=>pxPaint(root))}finally{PXPEND=Math.max(0,PXPEND-need.length)}
+  pxPaint(root);
 }
 const pxSpan=(name,cls='px')=>`<span class="${cls}" data-px="${esc(name)}"></span>`;
 const budgetOf=()=>({cur:$('#cur').value,sym:CURS[$('#cur').value].sym,amt:Math.max(0,+$('#bud').value||0)});
@@ -1675,7 +1706,12 @@ document.querySelectorAll('.mpop button').forEach(b=>b.addEventListener('click',
 $('#bRen').onclick=()=>{const d=D();if(!d)return;const n=prompt('New name?',d.name);if(n){d.name=n.trim();save();renderBar()}};
 $('#bDel').onclick=()=>{const d=D();if(!d||!confirm(`Delete "${d.name}"? This cannot be undone.`))return;S.decks=S.decks.filter(x=>x!==d);S.cur=null;AN=null;save();location.hash='#/'};
 $('#bUndo').onclick=()=>{const d=D();if(!d?.prev){status('Nothing to undo.');return}const now=JSON.stringify(d.cards);d.cards=JSON.parse(d.prev);d.prev=now;save();analyse()};
-$('#bCopy').onclick=async()=>{const d=D();if(!d)return;const t=[d.cmdr&&`1 ${d.cmdr}`,d.partner&&`1 ${d.partner}`,...Object.entries(d.cards).map(([n,q])=>`${q} ${n}`)].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);status('List copied.')}catch(_){$('#deck').value=t;$('#deck').closest('details').open=true;status('Copy blocked, so the list is in the import box.')}};
+const deckText=d=>{const full=n=>{const c=get(n);return c?c.name:n};const lines=[d.cmdr&&`1 ${full(d.cmdr)}`,d.partner&&`1 ${full(d.partner)}`,...Object.entries(d.cards).map(([n,q])=>[full(n),q]).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,q])=>`${q} ${n}`)];return lines.filter(Boolean).join('\n')+'\n'};
+const fileName=d=>(d.name||'deck').replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()||'deck';
+$('#bCopy').onclick=async()=>{const d=D();if(!d)return;const t=deckText(d);try{await navigator.clipboard.writeText(t);status('List copied.')}catch(_){$('#deck').value=t;$('#deck').closest('details').open=true;status('Copy blocked, so the list is in the import box.')}};
+$('#bTxt').onclick=()=>{const d=D();if(!d)return;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([deckText(d)],{type:'text/plain'}));a.download=fileName(d)+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);status('Saved '+fileName(d)+'.txt')}catch(_){status('Could not save a file here. Use Copy list or Share instead.')}};
+if(navigator.share)$('#bShare').hidden=false;
+$('#bShare').onclick=async()=>{const d=D();if(!d)return;try{await navigator.share({title:d.name,text:deckText(d)})}catch(_){}};
 $('#bImp').onclick=async()=>{
   const{cards,cmdrs}=parseList($('#deck').value);if(!Object.keys(cards).length&&!cmdrs.length){status('Paste a decklist first.');return}
   const d=D();if(!d)return;d.prev=JSON.stringify(d.cards);
