@@ -60,9 +60,9 @@ em{font-style:normal}
 a.back{color:var(--ac);text-decoration:none;font-weight:600}
 .tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10;background:var(--bg);margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-button.tab{background:none;color:var(--mut);border:0;border-bottom:3px solid transparent;border-radius:0;padding:11px 13px;white-space:nowrap;font-weight:600}
-button.tab[aria-selected=true]{color:var(--fg);border-bottom-color:var(--ac)}
-.tabs button.tab{flex:1;text-align:center;padding:11px 6px}
+button:is(.tab,.htb){background:none;color:var(--mut);border:0;border-bottom:3px solid transparent;border-radius:0;padding:11px 13px;white-space:nowrap;font-weight:600}
+button:is(.tab,.htb)[aria-selected=true]{color:var(--fg);border-bottom-color:var(--ac)}
+.tabs button:is(.tab,.htb){flex:1;text-align:center;padding:11px 6px}
 .seg{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
 .seg button{background:transparent;color:var(--fg);border:1px solid var(--bd);border-radius:999px;padding:6px 14px;white-space:nowrap;font-weight:600;font-size:14px}
 .seg button[aria-selected=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
@@ -141,9 +141,9 @@ button.x{background:none;box-shadow:none;color:var(--mut)}button.x:hover{color:v
 .tag{border-radius:6px;padding:0 6px;font-weight:600;background:color-mix(in srgb,var(--ac) 10%,transparent);border-color:color-mix(in srgb,var(--ac) 35%,var(--bd));color:var(--ac)}
 a{text-underline-offset:2px}
 .tabs{background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);gap:4px;padding-top:6px}
-button.tab{background:none;box-shadow:none;color:var(--mut);border-radius:10px 10px 0 0;font-weight:650}
-button.tab:hover{background:var(--hov);filter:none}
-button.tab[aria-selected=true]{color:var(--ac);border-bottom-color:var(--ac);background:none}
+button:is(.tab,.htb){background:none;box-shadow:none;color:var(--mut);border-radius:10px 10px 0 0;font-weight:650}
+button:is(.tab,.htb):hover{background:var(--hov);filter:none}
+button:is(.tab,.htb)[aria-selected=true]{color:var(--ac);border-bottom-color:var(--ac);background:none}
 .seg{padding:2px 0 4px}
 .seg button{background:var(--pn);box-shadow:none;color:var(--mut);border:1px solid var(--bd);font-weight:600}
 .seg button:hover{color:var(--fg);background:var(--hov);filter:none}
@@ -201,12 +201,12 @@ body[data-sec=improve]{--ac:var(--c-improve);--ac2:var(--c-improve2)}
 body[data-sec]{background:radial-gradient(900px 220px at 50% -60px,color-mix(in srgb,var(--ac) 16%,transparent),transparent) no-repeat,var(--bg)}
 body[data-sec] #deckv section,body[data-sec] #deckv .panel>.card{border-top:3px solid var(--ac)}
 body[data-sec] #deckv h2,body[data-sec] #deckv h3.t{color:var(--ac2)}
-button.tab::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--tc);opacity:.55}
-button.tab[aria-selected=true]::before{opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 22%,transparent)}
-button.tab[aria-selected=true]{border-bottom-color:var(--tc);color:var(--tc)}
-button.tab[data-tab=list]{--tc:var(--c-list)}button.tab[data-tab=overview]{--tc:var(--c-overview)}button.tab[data-tab=mana]{--tc:var(--c-mana)}button.tab[data-tab=improve]{--tc:var(--c-improve)}
+button:is(.tab,.htb)::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--tc);opacity:.55}
+button:is(.tab,.htb)[aria-selected=true]::before{opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 22%,transparent)}
+button:is(.tab,.htb)[aria-selected=true]{border-bottom-color:var(--tc);color:var(--tc)}
+button:is(.tab,.htb)[data-tab=list]{--tc:var(--c-list)}button:is(.tab,.htb)[data-tab=overview]{--tc:var(--c-overview)}button:is(.tab,.htb)[data-tab=mana]{--tc:var(--c-mana)}button:is(.tab,.htb)[data-tab=improve]{--tc:var(--c-improve)}
 .tabs{border-bottom-color:color-mix(in srgb,var(--ac) 35%,var(--bd))}
-button.tab{padding-left:8px;padding-right:8px}
+button:is(.tab,.htb){padding-left:8px;padding-right:8px}
 .px{position:absolute;left:5px;bottom:4px;z-index:2;font:700 10.5px/1.5 Inter,system-ui,sans-serif;background:rgba(10,16,24,.78);color:#fff;border-radius:6px;padding:0 6px;pointer-events:none}
 .sc .px{bottom:auto;top:50%;transform:translateY(-50%);left:auto;right:6px;font-size:10px}.px:empty,.px2:empty{display:none}
 .px2{color:var(--mut);font-size:.9em;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -218,6 +218,8 @@ button.tab{padding-left:8px;padding-right:8px}
 <p id="status" role="status"></p>
 
 <div id="home">
+<nav class="tabs" role="tablist" aria-label="Home sections"><button class="htb" role="tab" data-htab="decks" data-tab="list">My decks</button><button class="htb" role="tab" data-htab="cats" data-tab="overview">My categories</button></nav>
+<div id="hdecks">
 <section><h2>Your decks</h2><div id="deckgrid" class="dgrid"></div></section>
 <section><h2>Start a new deck</h2>
 <div class="two">
@@ -228,10 +230,13 @@ button.tab{padding-left:8px;padding-right:8px}
 <p class="note">Works with plain lists, Moxfield, Archidekt and MTG Arena exports. If you leave the commander blank, a Commander heading or tag in the list is used, then the first line.</p></div>
 </div>
 <button id="bCreate">Create deck</button></section>
+</div>
+<div id="hcats" hidden>
 <section><h2>My categories</h2>
 <p class="note">These are available in every deck and cards are sorted into them automatically. Standard ones go by what a card does (draw, removal, ramp and so on). Your own are matched by their name against a card's name, type and text, so a category called Officers picks up Officer creatures. You can move any card yourself, and remove or rename any category.</p>
 <ul class="cl" id="catlist"></ul>
 <div class="bar" style="margin-top:10px"><input id="catn" placeholder="New category, e.g. Dilemmas" maxlength="40" aria-label="New category name"><button id="bCatAdd">Add category</button><button class="alt" id="bCatStd">Restore standard categories</button></div></section>
+</div>
 </div>
 
 <div id="deckv" hidden>
@@ -1323,7 +1328,10 @@ function route(){
     if(fresh){AN=id;EMPTY=true;applyTab();analyse()}
     window.scrollTo(0,0);
   }else{
-    document.querySelector('.sub').hidden=false;$('#deckv').hidden=true;$('#home').hidden=false;renderHome();renderCats();
+    const hv=p[0]==='categories'?'cats':'decks';
+    document.querySelector('.sub').hidden=false;$('#deckv').hidden=true;$('#home').hidden=false;$('#hdecks').hidden=hv!=='decks';$('#hcats').hidden=hv!=='cats';document.body.dataset.sec=hv==='cats'?'overview':'list';
+    document.querySelectorAll('.htb').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.htab===hv)));
+    renderHome();renderCats();window.scrollTo(0,0);
   }
 }
 const goTab=t=>{location.hash=`#/deck/${S.cur}/${t}`};
@@ -1648,6 +1656,7 @@ new MutationObserver(()=>{cancelAnimationFrame(STK);STK=requestAnimationFrame(st
 
 $('#bCreate').onclick=createDeck;
 $('#bCatAdd').onclick=addCat;$('#bCatStd').onclick=()=>{const n=addStd();save();renderCats();status(n?`Restored ${n} standard categor${n===1?'y':'ies'}.`:'All the standard categories are already there.')};$('#catn').addEventListener('keydown',e=>{if(e.key==='Enter')addCat()});
+document.querySelectorAll('.htb').forEach(b=>b.onclick=()=>{location.hash=b.dataset.htab==='cats'?'#/categories':'#/'});
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>goTab(b.dataset.tab==='list'?'list':LASTV[b.dataset.tab]||FIRSTV[b.dataset.tab]));
 $('#seg').onclick=e=>{const b=e.target.closest('button[data-view]');if(b)goTab(b.dataset.view)};
 $('#grp').onchange=e=>{S.ui.grp=e.target.value;save();renderList()};
