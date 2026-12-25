@@ -102,7 +102,7 @@ body.dr{user-select:none;-webkit-user-select:none}.sc.lift,.tile.lift{opacity:.3
 .chk{display:flex;gap:9px;align-items:flex-start;cursor:pointer}.chk input{width:20px;height:20px;flex:none;margin:2px 0 0;padding:0}
 dialog{padding:10px;width:min(94vw,560px);max-height:96dvh;overflow:auto}
 .dl2 .imgs{display:flex;gap:8px;justify-content:center}
-.dl2 .imgs img{min-width:0;flex:0 1 auto;max-width:100%;width:auto;height:auto;max-height:calc(100dvh - 215px);border-radius:4.5%/3.2%;object-fit:contain}
+.dl2 .imgs img{min-width:0;flex:0 1 auto;max-width:100%;width:auto;height:auto;max-height:calc(100dvh - 262px);border-radius:4.5%/3.2%;object-fit:contain}
 .dl2 .imgs.two img{max-width:calc(50% - 4px)}
 .dl2 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.dl2 .ctl select{width:auto;flex:1 1 130px;min-width:0}
 .dl2 details{margin-top:6px}.dl2 details p{margin:6px 0}
@@ -211,6 +211,15 @@ button:is(.tab,.htb){padding-left:8px;padding-right:8px}
 .sc .px{bottom:auto;top:50%;transform:translateY(-50%);left:auto;right:6px;font-size:10px}.px:empty,.px2:empty{display:none}
 .px2{color:var(--mut);font-size:.9em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pxbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600;color:var(--fg)}.pxbar select{padding:5px 28px 5px 10px}
+.unusedbar{margin-top:18px;padding-top:10px;border-top:1px dashed var(--bd)}.unusedbar .note{margin:0 0 6px}
+.col.chip{display:inline-block;border:1px dashed var(--bd);border-radius:999px;padding:5px 13px;margin:4px 6px 0 0;font-size:13px;font-weight:600;color:var(--mut);touch-action:none}
+.col.chip.over{outline:2px dashed var(--ac);color:var(--fg)}
+.mvin{width:64px;flex:none;padding:5px 8px}.bact{white-space:nowrap;text-align:right}
+.stp{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:1px;background:rgba(10,16,24,.86);color:#fff;border-radius:999px;padding:1px 3px;z-index:3;touch-action:manipulation}
+.tile .stp{top:auto;bottom:6px;transform:none}
+.stp button{width:30px;height:30px;min-width:0;padding:0;border-radius:50%;font-size:18px;line-height:1;background:transparent;box-shadow:none;color:#fff;border:0}
+.stp b{min-width:20px;text-align:center;font-size:13px;font-weight:700}
+.rows .stp{position:static;transform:none;background:var(--hov);color:var(--fg)}.rows .stp button{color:var(--fg)}
 ::selection{background:color-mix(in srgb,var(--ac) 30%,transparent)}
 </style></head><body><main>
 <h1>Commander Lab</h1>
@@ -230,6 +239,8 @@ button:is(.tab,.htb){padding-left:8px;padding-right:8px}
 <p class="note">Works with plain lists, Moxfield, Archidekt and MTG Arena exports. If you leave the commander blank, a Commander heading or tag in the list is used, then the first line.</p></div>
 </div>
 <button id="bCreate">Create deck</button></section>
+<section><h2>Back up your decks</h2><p class="note">Your decks are stored only on this device, inside the app. Clearing the app's data, uninstalling it or changing phone deletes them. Save a backup file somewhere safe (Drive, email) now and then.</p>
+<div class="bar"><button id="bBackup">Back up all decks</button><button class="alt" id="bRestore">Restore from a backup</button><input type="file" id="fRestore" accept=".json,application/json,text/plain" hidden></div></section>
 </div>
 <div id="hcats" hidden>
 <section><h2>My categories</h2>
@@ -246,7 +257,8 @@ button:is(.tab,.htb){padding-left:8px;padding-right:8px}
 <button class="tab" role="tab" data-tab="list">Decklist</button><button class="tab" role="tab" data-tab="overview">Overview</button><button class="tab" role="tab" data-tab="mana">Mana</button><button class="tab" role="tab" data-tab="improve">Improve</button></nav>
 
 <div id="p-list" class="panel">
-<section>
+<nav class="seg" id="lseg" aria-label="Decklist sections"></nav>
+<section id="lp-setup">
 <div class="two">
 <div><label for="cmdr">Commander</label><div class="acw"><input id="cmdr" placeholder="Start typing a commander"><ul class="acl" hidden></ul></div>
 <p id="cmdrWarn" class="warn" hidden></p>
@@ -257,18 +269,24 @@ button:is(.tab,.htb){padding-left:8px;padding-right:8px}
 <details><summary>Replace the whole list</summary><label for="deck">Paste a list (replaces this deck's cards)</label><textarea id="deck" placeholder="1 Sol Ring&#10;1 Arcane Signet&#10;10 Forest"></textarea>
 <p class="note">A Commander heading or tag in the list sets the commander if this deck has none.</p><button id="bImp">Import list</button></details>
 </section>
-<section>
+<section id="lp-cards">
 <div class="bar"><label class="inl" for="grp">Group by</label><select id="grp" style="width:auto;flex:none"><option value="cat">My categories first, then type</option><option value="type">Card type</option><option value="role">Role (automatic)</option></select>
 <label class="inl"><input type="checkbox" id="auto" class="nf"> Sort into my categories automatically</label><button class="alt mini" id="bAuto">Auto-sort now</button>
 <label class="inl" for="sz">Size</label><select id="sz" style="width:auto;flex:none"><option value="150px">Small</option><option value="210px">Medium</option><option value="320px">Large</option></select>
 <label class="inl" for="vw">Show</label><select id="vw" style="width:auto;flex:none"><option value="stack">Stacked cards</option><option value="cards">Card grid</option><option value="list">List</option></select></div>
 <div id="listout"></div></section>
+<section id="lp-side" hidden><h2>Sideboard</h2><p class="note">Cards you want on hand to swap in. They are not counted in the deck's curve, roles, mana or bracket.</p>
+<div class="bar"><div class="acw"><input id="addS" placeholder="Start typing a card name"><ul class="acl" hidden></ul></div><button id="bAddS">Add</button></div>
+<div id="sideout"></div></section>
+<section id="lp-maybe" hidden><h2>Maybeboard</h2><p class="note">Cards you are thinking about. They are not counted in the deck's analysis. You can also send cards here from Additions.</p>
+<div class="bar"><div class="acw"><input id="addM" placeholder="Start typing a card name"><ul class="acl" hidden></ul></div><button id="bAddM">Add</button></div>
+<div id="maybeout"></div></section>
 </div>
 
 <p id="emptyNote" class="note" hidden>Add a commander and some cards on the Decklist tab to see this.</p>
 <div id="out" hidden>
 <nav class="seg" id="seg" aria-label="Section"></nav>
-<div data-view="curve" hidden><section><h2>Mana curve</h2><div class="curve" id="curve"></div><div class="axis" id="axis"></div><div id="curvecards"></div><div class="stat" id="stats"></div></section></div>
+<div data-view="curve" hidden><section><h2>Mana curve</h2><div class="curve" id="curve"></div><div class="axis" id="axis"></div><div id="curvecards"></div><div id="mvpanel"></div><div class="stat" id="stats"></div></section></div>
 <div data-view="roles" hidden><section><h2>Card roles</h2><div id="cats"></div></section><section><h2>Gaps against common targets</h2><div id="gaps"></div></section></div>
 <div data-view="gcs" hidden><section><h2>Game Changer swaps</h2><div id="gcsug"><p class="note">Open Bracket first so the deck is checked.</p></div></section></div>
 <div data-view="bracket" hidden><section><h2>Bracket and Game Changers</h2><div id="brkout"></div></section></div>
@@ -331,10 +349,11 @@ function renderBar(){
   const w=$('#cmdrWarn');w.hidden=!d||(!!d.cmdr&&!d.guess);
   w.textContent=d&&!d.cmdr?'No commander set. Pick one above to get EDHREC suggestions and the right colour identity.':'The commander was taken from the first line of your list. If that is wrong, change it above.';
 }
+const mvOf=(d,c)=>{const v=d&&d.mv&&d.mv[nk(c.name)];return v!=null?v:c.cmc};
 const keyOf=(cs,n)=>Object.keys(cs).find(x=>nk(x)===nk(n));
 const inc=(cs,n,k=1)=>{cs[n]=(cs[n]||0)+k};
 const decN=(cs,n,k=1)=>{const key=keyOf(cs,n);if(key&&(cs[key]-=k)<=0)delete cs[key]};
-async function mutate(fn){const d=D();d.prev=JSON.stringify(d.cards);fn(d.cards);save();await analyse()}
+async function mutate(fn){const d=D();d.prev=JSON.stringify(d.cards);d.prevB=JSON.stringify({s:d.side||{},m:d.maybe||{}});fn(d.cards);save();await analyse()}
 
 // ---------- parsing ----------
 function parseList(text){
@@ -358,13 +377,23 @@ const parse=t=>parseList(t).cards;
 
 // ---------- scryfall ----------
 const API='https://api.scryfall.com',CACHE=new Map();
+// every Scryfall call goes through here: at most ~10 a second, and a 429 waits and retries
+let SFNEXT=0;
+async function sfetch(url,opts){
+  for(let a=0;;a++){
+    const now=Date.now(),at=Math.max(now,SFNEXT);SFNEXT=at+105;if(at>now)await sleep(at-now);
+    const r=await fetch(url,opts);
+    if(r.status===429&&a<6){const w=1500*(a+1);SFNEXT=Math.max(SFNEXT,Date.now()+w);await sleep(w);continue}
+    return r;
+  }
+}
 const put=c=>{CACHE.set(nk(c.name),c);return c};
 const get=n=>n?CACHE.get(nk(n))||null:null;
-async function named(n,mode='fuzzy'){try{const r=await fetch(`${API}/cards/named?${mode}=${encodeURIComponent(n)}`,{headers:{Accept:'application/json'}});await sleep(110);if(!r.ok)return null;const c=put(await r.json());CACHE.set(nk(n),c);return c}catch(e){return null}}
+async function named(n,mode='fuzzy'){try{const r=await sfetch(`${API}/cards/named?${mode}=${encodeURIComponent(n)}`,{headers:{Accept:'application/json'}});await sleep(110);if(!r.ok)return null;const c=put(await r.json());CACHE.set(nk(n),c);return c}catch(e){return null}}
 async function load(names){
   const need=[...new Set(names.filter(n=>n&&!CACHE.has(nk(n))))];
   for(let i=0;i<need.length;i+=75){
-    const r=await fetch(API+'/cards/collection',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({identifiers:need.slice(i,i+75).map(name=>({name}))})});
+    const r=await sfetch(API+'/cards/collection',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({identifiers:need.slice(i,i+75).map(name=>({name}))})});
     if(!r.ok)throw new Error('Scryfall returned '+r.status);
     const j=await r.json();j.data.forEach(put);
     for(const f of j.not_found||[])if(!(await named(f.name)))CACHE.set(nk(f.name),null);
@@ -372,7 +401,7 @@ async function load(names){
   }
 }
 async function scrySearch(q){
-  try{const r=await fetch(API+'/cards/search?order=edhrec&unique=cards&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
+  try{const r=await sfetch(API+'/cards/search?order=edhrec&unique=cards&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
   if(!r.ok)return[];return((await r.json()).data||[]).map(put)}catch(e){return[]}
 }
 
@@ -615,7 +644,7 @@ async function cheapest(name,cur){
   const k=cur+'|'+nk(name);if(k in PRICES)return PRICES[k];
   let v=null;
   try{
-    const r=await fetch(`${API}/cards/search?unique=prints&order=${cur}&dir=asc&q=${encodeURIComponent('!"'+name+'" game:paper')}`,{headers:{Accept:'application/json'}});
+    const r=await sfetch(`${API}/cards/search?unique=prints&order=${cur}&dir=asc&q=${encodeURIComponent('!"'+name+'" game:paper')}`,{headers:{Accept:'application/json'}});
     if(r.ok){for(const c of(await r.json()).data||[])for(const key of CURS[cur].keys){const x=parseFloat(c.prices&&c.prices[key]);if(x>0&&(v===null||x<v))v=x}}
     else if(r.status!==404)return undefined;
   }catch(e){return undefined}
@@ -660,7 +689,7 @@ async function priceBatch(batch,cur){
   const q='('+batch.map(n=>'!"'+((get(n)||{}).name||n).replace(/"/g,'')+'"').join(' or ')+') game:paper';
   let url=`${API}/cards/search?unique=prints&order=${cur}&dir=asc&q=${encodeURIComponent(q)}`;
   for(let pg=0;pg<12&&url;pg++){
-    let r;try{r=await fetch(url,{headers:{Accept:'application/json'}})}catch(e){return false}
+    let r;try{r=await sfetch(url,{headers:{Accept:'application/json'}})}catch(e){return false}
     await sleep(110);
     if(r.status===404)break;if(!r.ok)return false;
     const j=await r.json();let sawNone=false;
@@ -1070,8 +1099,27 @@ function renderCurveCards(){
   document.querySelectorAll('#axis span').forEach((x,i)=>x.classList.toggle('on',i===CURVEBIN));
   if(CURVEBIN==null||!CURVE_ITEMS){box.innerHTML='<p class="note">Tap a bar to see the cards at that mana value, and remove any you do not want.</p>';return}
   const rows=CURVE_ITEMS.filter(x=>Math.min(7,Math.floor(x.cmc))===CURVEBIN).sort((a,b)=>a.cat.localeCompare(b.cat)||a.name.localeCompare(b.name)),n=rows.reduce((a,x)=>a+x.q,0);
-  box.innerHTML=`<h3>Mana value ${CURVEBIN===7?'7 or more':CURVEBIN}: ${n} card${n===1?'':'s'}</h3>`+(rows.length?`<div class="tbl"><table><tr><th>Card</th><th>Role</th><th></th></tr>${rows.map(x=>`<tr><td>${cl(x.name)}${x.q>1?' ×'+x.q:''}${x.k==='mdfc'?' ◐':''}${gcTag(x.name)}</td><td>${esc(x.cat)}</td><td><button class="mini alt" data-act="cut" data-cut="${esc(x.name)}" data-k="1" aria-label="Remove ${esc(x.name)}">Remove${x.q>1?' one':''}</button></td></tr>`).join('')}</table></div>`:'<p>No cards at this mana value.</p>');
+  box.innerHTML=`<h3>Mana value ${CURVEBIN===7?'7 or more':CURVEBIN}: ${n} card${n===1?'':'s'}</h3>`+(rows.length?`<div class="tbl"><table><tr><th>Card</th><th>Role</th><th>Counts as</th><th></th></tr>${rows.map(x=>`<tr><td>${cl(x.name)}${x.q>1?' ×'+x.q:''}${x.k==='mdfc'?' ◐':''}${gcTag(x.name)}</td><td>${esc(x.cat)}</td><td><input class="mvin" type="number" min="0" max="20" step="1" value="${x.cmc}" data-mv="${esc(x.name)}" data-mv0="${x.mv0}" aria-label="Mana value to count ${esc(x.name)} as">${x.cmc!==x.mv0?` <span class="note">printed ${x.mv0}</span>`:''}</td><td><button class="mini alt" data-act="cut" data-cut="${esc(x.name)}" data-k="1" aria-label="Remove ${esc(x.name)}">Remove${x.q>1?' one':''}</button></td></tr>`).join('')}</table></div>`:'<p>No cards at this mana value.</p>');
 }
+function renderMvPanel(){
+  const box=$('#mvpanel'),d=D();if(!box||!d)return;
+  const mine=Object.entries(d.mv||{}).map(([k,v])=>{const it=(CURVE_ITEMS||[]).find(x=>nk(x.name)===k);return it?{name:it.name,v,o:it.mv0}:null}).filter(Boolean);
+  const opts=(CURVE_ITEMS||[]).map(x=>`<option value="${esc(x.name)}">`).join('');
+  box.innerHTML=`<details${mine.length?' open':''}><summary>Custom mana values${mine.length?` (${mine.length})`:''}</summary>
+<p class="note">For cards you usually cast for less than their printed cost, such as convoke, delve, free spells or cost reducers. The curve, averages and cut suggestions use the value you set. Nothing changes on the card itself.</p>
+${mine.length?`<div class="tbl"><table><tr><th>Card</th><th>Printed</th><th>Counts as</th><th></th></tr>${mine.map(x=>`<tr><td>${cl(x.name)}</td><td>${x.o}</td><td>${x.v}</td><td><button class="mini alt" data-act="mvreset" data-name="${esc(x.name)}">Reset</button></td></tr>`).join('')}</table></div>`:''}
+<div class="bar"><input id="mvName" list="mvList" placeholder="Card in your deck" aria-label="Card name"><datalist id="mvList">${opts}</datalist><input id="mvVal" type="number" min="0" max="20" value="0" style="width:70px;flex:none" aria-label="Mana value"><button id="mvSet">Set</button></div></details>`;
+}
+function setMv(name,v){
+  const d=D(),it=(CURVE_ITEMS||[]).find(x=>nk(x.name)===nk(name));if(!d||!it)return false;
+  d.mv=d.mv||{};v=Math.max(0,Math.min(20,Math.round(+v)));if(!isFinite(v))return false;
+  if(v===it.mv0)delete d.mv[nk(name)];else d.mv[nk(name)]=v;save();analyse();return true;
+}
+if(typeof document!=='undefined'){document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('input.mvin'))setMv(e.target.dataset.mv,e.target.value)});
+document.addEventListener('click',e=>{
+  if(e.target.id==='mvSet'){const n=$('#mvName').value.trim(),it=(CURVE_ITEMS||[]).find(x=>nk(x.name)===nk(n));if(!it){status('Pick a card that is in this deck.');return}setMv(it.name,$('#mvVal').value);status(`${it.name} now counts as mana value ${Math.max(0,Math.round(+$('#mvVal').value))}.`)}
+  const r=e.target.closest&&e.target.closest('[data-act="mvreset"]');if(r){setMv(r.dataset.name,(CURVE_ITEMS.find(x=>nk(x.name)===nk(r.dataset.name))||{}).mv0)}
+});}
 let BRK=null,COMBOS=null;
 // ---- Game Changer suggestions for a target bracket ----
 const GC_ALL=Object.entries(GC).flatMap(([k,l])=>l.map(n=>[n,k]));
@@ -1237,7 +1285,7 @@ async function run(my,d){
   if(d.cmdr){status('Fetching EDHREC data…');try{edh=await getEdh(cm.length?cm.map(c=>c.name):[d.cmdr])}catch(e){edhErr=e.message}}
   if(my!==RUN)return;
   const items=[],missing=[];
-  for(const[n,q]of Object.entries(d.cards)){const c=get(n);if(!c){missing.push(n);continue}items.push({name:c.name,q,c,k:kind(c),cat:categorise(c),cmc:c.cmc,on:planHit(c),p:edh?(edh.get(nk(c.name))?.p??0):null})}
+  for(const[n,q]of Object.entries(d.cards)){const c=get(n);if(!c){missing.push(n);continue}items.push({name:c.name,q,c,k:kind(c),cat:categorise(c),cmc:mvOf(d,c),mv0:c.cmc,on:planHit(c),p:edh?(edh.get(nk(c.name))?.p??0):null})}
   const total=items.reduce((a,x)=>a+x.q,0),target=cm.length?100-cm.length:99;
   const LFx=lfOf(items,cm,$('#lfmode').value);LFBONUS=LFx.level===2?3:LFx.level===1?1:0;
   const nl=nonland(items),L=landEq(items),Lr=Math.round(L),avg=avgOf(items),cheap=cheapOf(items),R=Math.round(rec(items));
@@ -1258,7 +1306,7 @@ async function run(my,d){
   // curve
   const b=Array(8).fill(0);nl.forEach(x=>b[Math.min(7,Math.floor(x.cmc))]+=x.q);const mx=Math.max(...b,1);
   $('#curve').innerHTML=b.map((v,i)=>`<button data-act="bin" data-bin="${i}" aria-pressed="${CURVEBIN===i}" aria-label="Mana value ${i===7?'7 or more':i}: ${v} cards. Show them.">${v}<i style="height:${v/mx*130}px"></i></button>`).join('');
-  $('#axis').innerHTML=b.map((_,i)=>`<span>${i===7?'7+':i}</span>`).join('');CURVE_ITEMS=nl;renderCurveCards();
+  $('#axis').innerHTML=b.map((_,i)=>`<span>${i===7?'7+':i}</span>`).join('');CURVE_ITEMS=nl;renderCurveCards();renderMvPanel();
   const mdfc=items.filter(x=>x.k==='mdfc').reduce((a,x)=>a+x.q,0);
   $('#stats').innerHTML=`<div><b>${avg.toFixed(2)}</b><span>average mana value (no lands)</span></div><div><b>${total}</b><span>cards besides the commander${total!==target?` (expected ${target})`:''}</span></div><div><b>${nl.filter(x=>x.cmc>=5).reduce((a,x)=>a+x.q,0)}</b><span>cards at 5 or more</span></div><div><b>${nl.filter(x=>x.cmc<=2).reduce((a,x)=>a+x.q,0)}</b><span>cards at 2 or less</span></div>`
    +(mdfc?`<div style="flex-basis:100%"><span>${mdfc} spell-land MDFC${mdfc>1?'s':''} (◐) count as a land and also appear in the curve as spells.</span></div>`:'')
@@ -1296,7 +1344,7 @@ async function run(my,d){
       const a=adds.find(y=>!used.has(y.name)&&y.on&&y.cmc<=x.cmc)||adds.find(y=>!used.has(y.name)&&y.cat===x.cat&&y.cmc<x.cmc)||adds.find(y=>!used.has(y.name)&&y.cmc<x.cmc&&y.cmc<=3);if(a)used.add(a.name);
       return`<tr><td><label class="chk"><input type="checkbox" data-sel="swaps" data-cut="${esc(x.name)}" data-k="1" data-add="${esc(a?a.name:'')}"><span>${cl(x.name)} ${pxSpan(x.name,'px2')}</span></label></td><td>${x.cmc}</td><td>${pct(x.p)}</td><td>${a?`${cl(a.name)} (${a.cmc}, ${esc(a.cat)}, ${pct(a.p)}) ${pxSpan(a.name,'px2')}`:'<span class="note">no cheaper match found</span>'}</td></tr>`}).join('')}</table></div><p class="note">Replacements prefer the same role at a lower mana value. Swap selected only changes cards that have a suggestion. Spell-lands (MDFCs) are never suggested as cuts because they count as lands first.</p>`:'<p>Every nonland card is common in EDHREC lists for this commander.</p>');
     updCount('swaps');
-    $('#adds').innerHTML=`<div class="tbl"><table><tr><th>Card</th><th>Role</th><th>Mana value</th><th>In EDHREC decks</th><th>Synergy</th><th>Price</th><th></th></tr>${adds.slice(0,25).map(x=>`<tr><td>${cl(x.name)}${x.on?' <span class="tag" title="Fits your plan">plan</span>':''}</td><td>${esc(x.cat)}</td><td>${x.cmc}</td><td>${pct(x.p)}</td><td>${(x.syn*100).toFixed(0)}%</td><td>${pxSpan(x.name,'px2')}</td><td><button class="mini" data-act="add" data-add="${esc(x.name)}">Add</button></td></tr>`).join('')}</table></div>`;
+    $('#adds').innerHTML=`<div class="tbl"><table><tr><th>Card</th><th>Role</th><th>Mana value</th><th>In EDHREC decks</th><th>Synergy</th><th>Price</th><th></th></tr>${adds.slice(0,25).map(x=>`<tr><td>${cl(x.name)}${x.on?' <span class="tag" title="Fits your plan">plan</span>':''}</td><td>${esc(x.cat)}</td><td>${x.cmc}</td><td>${pct(x.p)}</td><td>${(x.syn*100).toFixed(0)}%</td><td>${pxSpan(x.name,'px2')}</td><td><button class="mini" data-act="add" data-add="${esc(x.name)}">Add</button> <button class="mini alt" data-act="bmove" data-from="none" data-to="maybe" data-name="${esc(x.name)}">Maybe</button></td></tr>`).join('')}</table></div>`;
     pxRefresh($('#out')).catch(()=>{});
   }else $('#swaps').innerHTML=$('#adds').innerHTML=`<p class="warn">${d.cmdr?`EDHREC data was not available (${esc(edhErr)}), so swaps and additions are skipped. The gap suggestions under Roles still use Scryfall.`:'Enter a commander to get EDHREC suggestions.'}</p>`;
 
@@ -1327,6 +1375,7 @@ async function showCard(n){
   const pick=has&&S.cats.length?catSelect(d,c.name).replace('<select ','<select id="dlgCat" '):'';
   dlg.innerHTML=`<div class="dl2"><div class="imgs${imgs.length>1?' two':''}">${imgs.map(u=>`<img src="${esc(u)}" alt="${esc(c.name)}">`).join('')}</div>
 <div class="ctl">${pick}<button data-act="${has?'cut':'add'}" data-${has?'cut':'add'}="${esc(c.name)}" data-k="1">${has?'Remove one':'Add to deck'}</button>${has&&/Basic/.test(c.type_line||'')?`<button class="alt" data-act="add" data-add="${esc(c.name)}">Add another</button>`:''}<button class="alt" data-close>Close</button></div>
+<div class="ctl" style="margin-top:0">${has?`<button class="alt mini" data-act="bmove" data-from="main" data-to="maybe" data-name="${esc(c.name)}">To maybeboard</button><button class="alt mini" data-act="bmove" data-from="main" data-to="side" data-name="${esc(c.name)}">To sideboard</button>`:`<button class="alt mini" data-act="bmove" data-from="none" data-to="maybe" data-name="${esc(c.name)}">Add to maybeboard</button>`}</div>
 <p class="note" style="margin:6px 0">Cheapest printing: ${pxSpan(c.name,'px2')}</p>
 <details${imgs.length?'':' open'}><summary>${esc(c.name)}: card text</summary><p>${esc(c.type_line||'')} ${esc(c.mana_cost||'')}</p><p style="white-space:pre-line">${esc(oracle(c))}</p><p><a href="${esc(c.scryfall_uri||'#')}" target="_blank" rel="noopener">View on Scryfall</a></p>${has&&!S.cats.length?'<p class="note">Make categories on the front page to group cards here.</p>':''}</details></div>`;
   dlg.showModal();pxRefresh(dlg).catch(()=>{});
@@ -1383,7 +1432,7 @@ async function enrichTags(d){
     for(let i=0;i<need.length;i+=20){
       const names=need.slice(i,i+20),nq='('+names.map(n=>'!"'+n.replace(/"/g,'')+'"').join(' or ')+')';
       for(const[tag,role]of Object.entries(OTAGS)){
-        try{const r=await fetch(API+'/cards/search?unique=cards&q='+encodeURIComponent('otag:'+tag+' '+nq),{headers:{Accept:'application/json'}});await sleep(110);
+        try{const r=await sfetch(API+'/cards/search?unique=cards&q='+encodeURIComponent('otag:'+tag+' '+nq),{headers:{Accept:'application/json'}});await sleep(110);
           if(!r.ok)continue;for(const c of(await r.json()).data||[]){const a=found[nk(c.name)];if(a&&!a.includes(role))a.push(role)}}catch(e){}
       }
     }
@@ -1455,8 +1504,8 @@ function listGroups(d,items,cm,mode){
   const sorted=[...items].sort((a,b)=>(a.k==='land')-(b.k==='land')||a.cmc-b.cmc||a.name.localeCompare(b.name));
   let rest=sorted;
   if(mode==='cat'){
-    const cg=[];for(const cat of S.cats){const m=rest.filter(x=>d.tags[nk(x.name)]===cat.id);cg.push({title:cat.name,items:m,id:cat.id,cat:true,hide:!!cat.std&&!m.length});rest=rest.filter(x=>!m.includes(x))}
-    groups.push(...cg.filter(g=>g.items.length),...cg.filter(g=>!g.items.length))
+    const cg=[];for(const cat of S.cats){const m=rest.filter(x=>d.tags[nk(x.name)]===cat.id);cg.push({title:cat.name,items:m,id:cat.id,cat:true});rest=rest.filter(x=>!m.includes(x))}
+    groups.push(...cg.filter(g=>g.items.length));groups.unused=cg.filter(g=>!g.items.length)
   }
   if(mode==='role'){
     const by={};rest.forEach(x=>(by[x.role]??=[]).push(x));
@@ -1466,7 +1515,10 @@ function listGroups(d,items,cm,mode){
   }
   return groups;
 }
+const isBasicX=x=>!x.cmdr&&x.c&&/\bBasic\b/.test(x.c.type_line||'');
+const stepper=x=>`<span class="stp"><button type="button" data-act="cut" data-cut="${esc(x.name)}" data-k="1" aria-label="Remove one ${esc(x.name)}">−</button><b aria-label="${x.q} in the deck">${x.q}</b><button type="button" data-act="add" data-add="${esc(x.name)}" aria-label="Add one ${esc(x.name)}">+</button></span>`;
 function badges(x){
+  if(isBasicX(x))return stepper(x);
   const mk=x.c&&kind(x.c)==='mdfc',gc=x.c&&!x.cmdr&&(GCMAP.has(nk(x.name))||x.c.game_changer);
   return(x.q>1||mk||gc)?`<span class="bd">${x.q>1?`<b>×${x.q}</b>`:''}${mk?'<i title="Spell with a land side">◐</i>':''}${gc?'<i title="Game Changer">GC</i>':''}</span>`:'';
 }
@@ -1484,7 +1536,7 @@ function catSelect(d,name){
   return`<select data-tagfor="${esc(name)}" aria-label="Category for ${esc(name)}"><option value="">No category</option>${S.cats.map(c=>`<option value="${c.id}"${c.id===cur?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
 }
 function renderList(){
-  renderList0();
+  renderList0();renderLseg();renderBoards();
   const d=D(),box=$('#listout');if(!d||!box||!Object.keys(d.cards).length)return;
   box.insertAdjacentHTML('afterbegin',`<p class="note pxbar"><span id="deckpx"></span> <label class="inl" for="curSel">in</label> <select id="curSel" style="width:auto"><option value="eur"${PC()==='eur'?' selected':''}>€ (Cardmarket)</option><option value="usd"${PC()==='usd'?' selected':''}>$ (TCGplayer)</option></select></p>`);
   pxRefresh(box,[...Object.keys(d.cards),...[d.cmdr,d.partner].filter(Boolean)]).catch(()=>{});
@@ -1495,17 +1547,61 @@ function renderList0(){
   const cm=[d.cmdr,d.partner].filter(Boolean).map(get).filter(Boolean),items=[];
   for(const[n,q]of Object.entries(d.cards)){const c=get(n);items.push({name:c?c.name:n,q,c,cmc:c?c.cmc||0:0,k:c?kind(c):'spell',role:c?categorise(c):'Other'})}
   const total=items.reduce((a,x)=>a+x.q,0);
-  if(!total&&!cm.length){box.innerHTML='<p class="note">Nothing here yet. Add cards above, or import a list.</p>';return}
+  if(!total&&!cm.length){box.innerHTML='<p class="note">Nothing here yet. Use the Add &amp; import tab above to add cards or paste a list.</p>';return}
   const mode=S.ui.grp,vw=S.ui.vw,groups=listGroups(d,items,cm,mode),text=vw==='list';
   const hint=text?'':mode!=='cat'?'Switch "Group by" to My categories first to drag cards between categories.':S.cats.length?'Press and hold a card, then drag it into a category. Drag it onto a type column to take it out of a category.':'Make categories on the front page, then drag cards into them here.';
+  const unusedHtml=!text&&groups.unused&&groups.unused.length?`<div class="unusedbar"><p class="note">Unused categories. Drag a card onto one to use it, and it shows up here as a column.</p>${groups.unused.map(g=>`<span class="col chip" data-drop="1" data-cat="${esc(g.id)}">${esc(g.title)}</span>`).join('')}</div>`:'';
   box.innerHTML=`<p class="note">${total} card${total===1?'':'s'} besides the commander${total!==(cm.length>1?98:99)&&cm.length?`, the deck takes ${cm.length>1?98:99}`:''}. Tap a card to see it bigger, move it to a category or remove it. ${hint}</p>`
    +(text?groups.map(g=>{const n=g.items.reduce((a,x)=>a+x.q,0);
-     return`<div class="grp"><h3>${esc(g.title)}${g.fixed?'':` <em>${n}</em>`}</h3><div class="tbl rows"><table>${g.items.map(x=>`<tr><td style="width:36px">${x.cmdr?'':x.q+'×'}</td><td>${cl(x.name)}</td><td>${x.c?esc(x.c.mana_cost||faces(x.c)[0].mana_cost||''):''}</td><td>${x.cmdr?'':pxSpan(x.name,'px2')}</td><td>${x.cmdr?'':catSelect(d,x.name)}</td><td>${x.cmdr?'':`<button class="x" data-act="cut" data-cut="${esc(x.name)}" data-k="1" aria-label="Remove one ${esc(x.name)}">×</button>`}</td></tr>`).join('')}</table></div></div>`}).join('')
+     return`<div class="grp"><h3>${esc(g.title)}${g.fixed?'':` <em>${n}</em>`}</h3><div class="tbl rows"><table>${g.items.map(x=>`<tr><td style="width:${isBasicX(x)?'auto':'36px'}">${x.cmdr?'':isBasicX(x)?stepper(x):x.q+'×'}</td><td>${cl(x.name)}</td><td>${x.c?esc(x.c.mana_cost||faces(x.c)[0].mana_cost||''):''}</td><td>${x.cmdr?'':pxSpan(x.name,'px2')}</td><td>${x.cmdr?'':catSelect(d,x.name)}</td><td>${x.cmdr?'':`<button class="x" data-act="cut" data-cut="${esc(x.name)}" data-k="1" aria-label="Remove one ${esc(x.name)}">×</button>`}</td></tr>`).join('')}</table></div></div>`}).join('')
    :`<div class="${vw==='stack'?'cols':'cols grids'}" style="--cw:${esc(S.ui.sz||'150px')}">${groups.map(g=>{const n=g.items.reduce((a,x)=>a+x.q,0);
      return`<div class="col${g.hide?' hid':''}" data-drop="${g.fixed?0:1}" data-cat="${esc(g.id)}"><h3>${esc(g.title)}${g.fixed?'':` <em>${n}</em>`}</h3><div class="${vw==='stack'?'stack':'grid'}">${g.items.length?g.items.map(vw==='stack'?stripHtml:tileHtml).join(''):'<p class="note drop">Drop cards here</p>'}</div></div>`}).join('')}</div>`);
+  if(unusedHtml)box.insertAdjacentHTML('beforeend',unusedHtml);
 }
 
 
+// ---- decklist sub-tabs and the sideboard / maybeboard ----
+const nOf=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+const BOARDS={side:'Sideboard',maybe:'Maybeboard'};
+function lsegNow(d){const v=S.ui.lseg;if(v&&v!=='cards')return v;return(!Object.keys(d.cards).length&&!d.cmdr)?'setup':'cards'}
+function renderLseg(){
+  const d=D();if(!d||!$('#lseg'))return;const cur=lsegNow(d);
+  $('#lseg').innerHTML=[['cards','Cards'],['side','Sideboard'+(nOf(d.side)?' '+nOf(d.side):'')],['maybe','Maybeboard'+(nOf(d.maybe)?' '+nOf(d.maybe):'')],['setup','Add & import']].map(([k,t])=>`<button role="tab" data-lv="${k}" aria-selected="${k===cur}">${esc(t)}</button>`).join('');
+  $('#lp-cards').hidden=cur!=='cards';$('#lp-side').hidden=cur!=='side';$('#lp-maybe').hidden=cur!=='maybe';$('#lp-setup').hidden=cur!=='setup';
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#lseg [data-lv]');if(!b)return;S.ui.lseg=b.dataset.lv;save();renderLseg();window.scrollTo(0,0)});
+function renderBoards(){
+  const d=D();if(!d)return;
+  for(const k of Object.keys(BOARDS)){
+    const box=$('#'+k+'out'),bd=d[k]||{},names=Object.keys(bd);if(!box)continue;
+    const draw=()=>{
+      const rows=names.map(n=>{const c=get(n);return{name:c?c.name:n,q:bd[n],c}}).sort((a,b)=>(a.c?a.c.cmc:0)-(b.c?b.c.cmc:0)||a.name.localeCompare(b.name));
+      const other=k==='side'?'maybe':'side';
+      box.innerHTML=rows.length?`<p class="note">${nOf(bd)} card${nOf(bd)===1?'':'s'}. <span id="px-${k}"></span></p><div class="tbl rows"><table>${rows.map(x=>`<tr><td style="width:36px">${x.q}×</td><td>${cl(x.name)}</td><td>${x.c?esc(x.c.mana_cost||faces(x.c)[0].mana_cost||''):''}</td><td>${pxSpan(x.name,'px2')}</td><td class="bact"><button class="mini" data-act="bmove" data-from="${k}" data-to="main" data-name="${esc(x.name)}">To deck</button> <button class="mini alt" data-act="bmove" data-from="${k}" data-to="${other}" data-name="${esc(x.name)}">To ${BOARDS[other].toLowerCase()}</button> <button class="mini alt" data-act="bdel" data-from="${k}" data-name="${esc(x.name)}" aria-label="Remove ${esc(x.name)}">Remove</button></td></tr>`).join('')}</table></div>`:`<p class="note">Nothing here yet. Add a card above, or use "To ${BOARDS[k].toLowerCase()}" on a card in the deck.</p>`;
+      pxRefresh(box).catch(()=>{});
+    };
+    draw();
+    const need=names.filter(n=>!get(n));if(need.length)load(need).then(()=>{if(D()===d)draw()}).catch(()=>{});
+  }
+}
+function boardSnap(d){d.prev=JSON.stringify(d.cards);d.prevB=JSON.stringify({s:d.side||{},m:d.maybe||{}})}
+async function boardMove(from,to,name){
+  const d=D();if(!d)return;const get0=b=>b==='main'?d.cards:(d[b]=d[b]||{});
+  const src=from==='none'?null:get0(from),key=src&&keyOf(src,name),q=key?src[key]:1;
+  if(from!=='none'&&!key)return;
+  const dst=get0(to);if(keyOf(dst,name)&&!/Basic/.test((get(name)||{}).type_line||'')){status(`${name} is already in the ${to==='main'?'deck':BOARDS[to].toLowerCase()}.`);return}
+  boardSnap(d);if(key)delete src[key];inc(dst,keyOf(dst,name)||name,q);save();
+  status(`${name} moved to the ${to==='main'?'deck':BOARDS[to].toLowerCase()}.`);
+  if(from==='main'||to==='main')await analyse();else renderList();
+}
+async function boardAdd(board,raw){
+  if(!raw)return;status('Finding card…');const c=await named(raw);if(!c){status(`No card matched "${raw}".`);return}
+  await boardMove('none',board,c.name);
+}
+function wireBoards(){for(const[k,i,b]of[['side','#addS','#bAddS'],['maybe','#addM','#bAddM']]){
+  const go=async()=>{const v=$(i).value.trim();$(i).value='';await boardAdd(k,v)};
+  $(b).onclick=go;$(i).addEventListener('keydown',e=>{if(e.key==='Enter')go()});attachAC($(i),acName,()=>{});
+}}
 // ---- cuts: selection, saved pre-cut version, revert ----
 const selBoxes=box=>[...document.querySelectorAll(`input[data-sel="${box}"]:checked`)];
 function updCount(box){const n=selBoxes(box).reduce((a,r)=>a+(+r.dataset.k||1),0);document.querySelectorAll(`[data-count="${box}"]`).forEach(x=>x.textContent=n)}
@@ -1529,10 +1625,12 @@ async function addCard(name,q=1){
 }
 document.addEventListener('click',async e=>{
   const a=e.target.closest('[data-card]');
-  if(a){e.preventDefault();if(NOCLICK)return;return showCard(a.dataset.card)}
+  if(a&&!e.target.closest('.stp')){e.preventDefault();if(NOCLICK)return;return showCard(a.dataset.card)}
   if(e.target.closest('[data-close]'))return $('#dlg').close();
   const b=e.target.closest('[data-act]');if(!b)return;
   const{act,cut,add,k}=b.dataset;if($('#dlg').open)$('#dlg').close();
+  if(act==='bmove'){await boardMove(b.dataset.from,b.dataset.to,b.dataset.name);return}
+  if(act==='bdel'){const d=D();if(!d)return;const bd=d[b.dataset.from]||{},kk=keyOf(bd,b.dataset.name);if(kk){boardSnap(d);delete bd[kk];save();renderList()}return}
   if(act==='bin'){CURVEBIN=CURVEBIN===+b.dataset.bin?null:+b.dataset.bin;renderCurveCards();return}
   if(act==='gcview'){const sel=b.closest('td').querySelector('select');if(sel&&sel.value)showCard(sel.value);return}
   if(act==='gcswap'){const sel=b.closest('tr').querySelector('select');if(!sel||!sel.value)return;const to=sel.value;await mutate(cs=>{decN(cs,cut);if(!keyOf(cs,to))inc(cs,to)});status(`Swapped ${cut} for ${to}.`);return}
@@ -1599,9 +1697,9 @@ function attachAC(inp,search,pick){
   ul.addEventListener('click',e=>{const li=e.target.closest('li');if(li)choose(+li.dataset.i)});
   inp.addEventListener('blur',()=>setTimeout(close,200));
 }
-const acName=async q=>{const r=await fetch(API+'/cards/autocomplete?q='+encodeURIComponent(q));return r.ok?(await r.json()).data||[]:[]};
+const acName=async q=>{const r=await sfetch(API+'/cards/autocomplete?q='+encodeURIComponent(q));return r.ok?(await r.json()).data||[]:[]};
 const acCmdr=async q=>{
-  const r=await fetch(API+'/cards/search?order=edhrec&unique=cards&q='+encodeURIComponent(q+' is:commander'),{headers:{Accept:'application/json'}});
+  const r=await sfetch(API+'/cards/search?order=edhrec&unique=cards&q='+encodeURIComponent(q+' is:commander'),{headers:{Accept:'application/json'}});
   const l=r.ok?((await r.json()).data||[]).map(c=>(put(c),c.name)):[];
   return l.length?l:acName(q);
 };
@@ -1705,11 +1803,30 @@ addEventListener('hashchange',route);
 document.querySelectorAll('.mpop button').forEach(b=>b.addEventListener('click',()=>b.closest('details').removeAttribute('open')));
 $('#bRen').onclick=()=>{const d=D();if(!d)return;const n=prompt('New name?',d.name);if(n){d.name=n.trim();save();renderBar()}};
 $('#bDel').onclick=()=>{const d=D();if(!d||!confirm(`Delete "${d.name}"? This cannot be undone.`))return;S.decks=S.decks.filter(x=>x!==d);S.cur=null;AN=null;save();location.hash='#/'};
-$('#bUndo').onclick=()=>{const d=D();if(!d?.prev){status('Nothing to undo.');return}const now=JSON.stringify(d.cards);d.cards=JSON.parse(d.prev);d.prev=now;save();analyse()};
-const deckText=d=>{const full=n=>{const c=get(n);return c?c.name:n};const lines=[d.cmdr&&`1 ${full(d.cmdr)}`,d.partner&&`1 ${full(d.partner)}`,...Object.entries(d.cards).map(([n,q])=>[full(n),q]).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,q])=>`${q} ${n}`)];return lines.filter(Boolean).join('\n')+'\n'};
+$('#bUndo').onclick=()=>{const d=D();if(!d?.prev){status('Nothing to undo.');return}const now=JSON.stringify(d.cards),nowB=JSON.stringify({s:d.side||{},m:d.maybe||{}});d.cards=JSON.parse(d.prev);d.prev=now;if(d.prevB){const o=JSON.parse(d.prevB);d.side=o.s;d.maybe=o.m;d.prevB=nowB}save();analyse()};
+const deckText=d=>{const full=n=>{const c=get(n);return c?c.name:n};const lines=[d.cmdr&&`1 ${full(d.cmdr)}`,d.partner&&`1 ${full(d.partner)}`,...Object.entries(d.cards).map(([n,q])=>[full(n),q]).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,q])=>`${q} ${n}`)];const sec=(t,o)=>Object.keys(o||{}).length?['',t,...Object.entries(o).map(([n,q])=>`${q} ${full(n)}`)]:[];return[...lines.filter(Boolean),...sec('Sideboard',d.side),...sec('Maybeboard',d.maybe)].join('\n')+'\n'};
 const fileName=d=>(d.name||'deck').replace(/[^\p{L}\p{N} ._-]+/gu,'').trim()||'deck';
 $('#bCopy').onclick=async()=>{const d=D();if(!d)return;const t=deckText(d);try{await navigator.clipboard.writeText(t);status('List copied.')}catch(_){$('#deck').value=t;$('#deck').closest('details').open=true;status('Copy blocked, so the list is in the import box.')}};
-$('#bTxt').onclick=()=>{const d=D();if(!d)return;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([deckText(d)],{type:'text/plain'}));a.download=fileName(d)+'.txt';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);status('Saved '+fileName(d)+'.txt')}catch(_){status('Could not save a file here. Use Copy list or Share instead.')}};
+async function saveText(name,text,mime='text/plain'){
+  const file=typeof File==='function'?new File([text],name,{type:mime}):null;
+  try{if(file&&window.Capacitor&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return'shared'}}catch(e){if(e&&e.name==='AbortError')return'cancelled'}
+  if(!window.Capacitor){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);return'saved'}catch(e){}}
+  try{if(navigator.share){await navigator.share({title:name,text});return'shared'}}catch(e){if(e&&e.name==='AbortError')return'cancelled'}
+  return'failed';
+}
+const saveMsg=(r,name)=>status(r==='saved'?'Saved '+name:r==='shared'?'Pick where to save or send it.':r==='cancelled'?'':'Could not save a file here. Use Copy list instead.');
+$('#bTxt').onclick=async()=>{const d=D();if(!d)return;const n=fileName(d)+'.txt';saveMsg(await saveText(n,deckText(d)),n)};
+$('#bBackup').onclick=async()=>{const n=`commander-lab-backup-${new Date().toISOString().slice(0,10)}.json`;saveMsg(await saveText(n,JSON.stringify({app:'commander-lab',version:1,saved:new Date().toISOString(),data:S}),'application/json'),n)};
+$('#bRestore').onclick=()=>$('#fRestore').click();
+$('#fRestore').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text()),dd=j&&j.data;if(!dd||!Array.isArray(dd.decks))throw new Error('That does not look like a Commander Lab backup.');
+    if(!confirm(`Restore ${dd.decks.length} deck${dd.decks.length===1?'':'s'}? This replaces the decks and categories on this device.`))return;
+    try{localStorage.setItem('commanderLab.beforeRestore',JSON.stringify(S))}catch(_){}
+    S=dd;save();location.hash='#/';location.reload()}
+  catch(err){status('Could not restore: '+err.message)}
+};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
 if(navigator.share)$('#bShare').hidden=false;
 $('#bShare').onclick=async()=>{const d=D();if(!d)return;try{await navigator.share({title:d.name,text:deckText(d)})}catch(_){}};
 $('#bImp').onclick=async()=>{
@@ -1726,7 +1843,7 @@ async function addTyped(){
   const c=await named(raw);if(!c){status(`No card matched "${raw}".`);return}
   $('#addn').value='';await addCard(c.name,Math.max(1,+$('#addq').value||1));
 }
-$('#bAdd').onclick=addTyped;$('#addn').addEventListener('keydown',e=>{if(e.key==='Enter')addTyped()});
+wireBoards();$('#bAdd').onclick=addTyped;$('#addn').addEventListener('keydown',e=>{if(e.key==='Enter')addTyped()});
 
 $('#lfmode').onchange=()=>analyse();
 $('#tier').onchange=()=>{$('#budbox').hidden=$('#tier').value!=='4'};
